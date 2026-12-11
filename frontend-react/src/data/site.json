@@ -1,0 +1,115 @@
+{
+  "tituloAba": "{programa}",
+  "imagens": {
+    "logo": "logo.png",
+    "fundoHero": ""
+  },
+  "hero": {
+    "titulo1": "Acelera",
+    "titulo2": "Pedra Branca",
+    "subAndamento": "Acompanhe em tempo real a evolução das startups que estão transformando Pedra Branca no hub de inovação do Sul do Brasil.",
+    "subConcluida": "Veja como as startups da {n} edição evoluíram até o Demo Day — e quem chegou ao topo do ranking.",
+    "rotuloAnos": "Anos INAITEC"
+  },
+  "sobre": {
+    "tag": "Sobre a Gamificação",
+    "titulo1": "Competição com",
+    "titulo2": "propósito e método",
+    "texto": "O {programa} transforma a jornada de aceleração em uma **corrida de pontos** - cada workshop concluído, mentoria registrada e entrega realizada vale pontos que movem sua startup no ranking em tempo real. A gamificação não é um detalhe: é o motor que mantém o engajamento, premia a consistência e torna o aprendizado mais divertido.",
+    "pilares": [
+      {
+        "icone": "🏆",
+        "titulo": "Ranking em Tempo Real",
+        "texto": "Sua startup sobe ou cai no placar a cada ação concluída. Transparência total entre os participantes durante toda a aceleração."
+      },
+      {
+        "icone": "⭐",
+        "titulo": "Sistema de Pontuação",
+        "texto": "Workshops presenciais, mentorias, entregas e participação em eventos geram pontos. Cada ação tem peso definido e publicado no edital."
+      },
+      {
+        "icone": "🎖️",
+        "titulo": "Níveis e Conquistas",
+        "texto": "{niveis}. Cada nível desbloqueado traz benefícios e visibilidade no ecossistema."
+      },
+      {
+        "icone": "🎯",
+        "titulo": "Demo Day · {demoDay}",
+        "texto": "As startups com maior pontuação ganham destaque na apresentação para investidores anjo, VCs e parceiros estratégicos."
+      }
+    ]
+  },
+  "cronograma": {
+    "tag": "Cronograma",
+    "titulo1": "Etapas da",
+    "titulo2": "{n} Edição"
+  },
+  "startups": {
+    "tag": "Startups",
+    "titulo1": "As empresas da",
+    "titulo2": "{n} Edição"
+  },
+  "workshops": {
+    "tag": "Trilha Formativa",
+    "titulo1": "O que você vai",
+    "titulo2": "aprender",
+    "sub": "{workshops} workshops de metodologia aplicada. Clique em cada workshop para ver o perfil do mentor."
+  },
+  "ctaMentorias": {
+    "tag": "Mentorias",
+    "titulo1": "Aprenda com quem",
+    "titulo2": "já construiu",
+    "subAndamento": "Sessões one-on-one com os especialistas da trilha. Quando uma agenda abre, você escolhe e confirma.",
+    "subConcluida": "Sessões one-on-one com os especialistas da trilha acompanharam as startups durante toda a aceleração.",
+    "botaoAndamento": "Agendar mentoria →",
+    "botaoConcluida": "Conheça os mentores →"
+  },
+  "ranking": {
+    "tituloAndamento": "ao vivo",
+    "tituloConcluida": "final"
+  },
+  "mentorias": {
+    "tag": "{programa} · Mentores",
+    "titulo1Andamento": "Conecte-se com quem",
+    "titulo2Andamento": "já percorreu esse caminho",
+    "subAndamento": "Sessões individuais de 1 hora, one-on-one. Quando um mentor abre sua agenda, o horário aparece aqui — é só escolher e confirmar.",
+    "titulo1Concluida": "Conheça quem",
+    "titulo2Concluida": "guiou a {n} edição",
+    "subConcluida": "Sessões individuais de 1 hora, one-on-one, com os especialistas que acompanharam as startups da {n} edição."
+  },
+  "tecnova": {
+    "marca": "INAITEC · {tecnova}",
+    "titulo1": "Suporte técnico especializado",
+    "titulo2": "ao longo da jornada de inovação",
+    "sub": "Sessões individuais de uma hora. Escolha um especialista com agenda aberta na sua área prioritária e confirme direto o horário.",
+    "vazio": "Nenhuma agenda aberta no momento. Em breve novos horários.",
+    "rodape": "Programa {tecnova} — INAITEC"
+  },
+  "rodape": {
+    "descricao": "Programa de aceleração de startups do ecossistema Pedra Branca.\nHub de Inovação e Tecnologia — INAITEC",
+    "local": "Parque Pedra Branca — Palhoça, SC",
+    "linkedin": "https://www.linkedin.com/company/inaitec",
+    "instagram": "https://www.instagram.com/inaitec",
+    "tituloLinks": "INAITEC",
+    "links": [
+      {
+        "texto": "Site INAITEC",
+        "url": "https://inaitec.com.br"
+      },
+      {
+        "texto": "Parque Pedra Branca",
+        "url": "https://inaitec.com.br"
+      },
+      {
+        "texto": "Hub de Inovação",
+        "url": "https://inaitec.com.br"
+      },
+      {
+        "texto": "Contato",
+        "url": "mailto:contato@inaitec.com.br"
+      }
+    ],
+    "copyright": "© {anoAtual} {programa} — INAITEC · Instituto de Inovação do Ecossistema Pedra Branca",
+    "credito": "Criado por **Equipe {programa}**"
+  }
+}

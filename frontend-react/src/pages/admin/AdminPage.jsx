@@ -1,0 +1,295 @@
+import { useState, useEffect, useCallback } from 'react'
+import { GITHUB } from '../../config'
+import { DADOS_PUBLICADOS, CHAVE_RASCUNHO, calcularPontos, completarDados } from '../../lib/dados'
+import { verificarAcesso, lerDados, publicar } from '../../lib/github'
+import TabEdicao from './TabEdicao'
+import TabTextos from './TabTextos'
+import TabRegras from './TabRegras'
+import TabStartups from './TabStartups'
+import TabImportar from './TabImportar'
+import TabMentores from './TabMentores'
+import TabWorkshops from './TabWorkshops'
+import TabBackup from './TabBackup'
+import './admin.css'
+
+const CHAVE_LOGIN = 'apb-admin-login'
+
+function ler(chave) {
+  try { return JSON.parse(localStorage.getItem(chave)) } catch { return null }
+}
+function gravar(chave, valor) {
+  try {
+    if (valor == null) localStorage.removeItem(chave)
+    else localStorage.setItem(chave, JSON.stringify(valor))
+    return true
+  } catch { return false }
+}
+
+// ── Login ────────────────────────────────────────────────────────────────────
+
+function Login({ onEntrar }) {
+  const salvo = ler(CHAVE_LOGIN)
+  const [repo, setRepo] = useState(salvo?.repo || GITHUB.repo)
+  const [token, setToken] = useState('')
+  const [erro, setErro] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  async function entrar(e) {
+    e.preventDefault()
+    setBusy(true); setErro('')
+    const cfg = { repo: repo.trim(), token: token.trim(), branch: GITHUB.branch }
+    try {
+      await verificarAcesso(cfg)
+      gravar(CHAVE_LOGIN, cfg)
+      onEntrar(cfg)
+    } catch (err) { setErro(err.message) }
+    finally { setBusy(false) }
+  }
+
+  return (
+    <div className="adm-login">
+      <form className="gate-card adm-login-card" onSubmit={entrar}>
+        <h3>Painel Admin</h3>
+        <p>Entre com um token do GitHub para editar e publicar o site.</p>
+        <label className="fl" htmlFor="adm-repo">Repositório</label>
+        <input id="adm-repo" className="ai" value={repo} onChange={e => setRepo(e.target.value)} placeholder="empresa/acelera-pedra-branca" required />
+        <label className="fl" htmlFor="adm-token">Token do GitHub</label>
+        <input id="adm-token" className="ai" type="password" value={token} onChange={e => setToken(e.target.value)} placeholder="github_pat_..." required autoComplete="off" />
+        {erro && <div className="gate-err" style={{ display: 'block' }}>{erro}</div>}
+        <button className="gate-btn" type="submit" disabled={busy}>{busy ? 'Verificando...' : 'Entrar'}</button>
+
+        <details className="adm-ajuda">
+          <summary>Como criar o token?</summary>
+          <ol>
+            <li>No GitHub, abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Settings → Developer settings → Fine-grained tokens → Generate new token</a>.</li>
+            <li>Em <b>Resource owner</b>, escolha a organização dona do repositório.</li>
+            <li>Em <b>Repository access</b>, marque <b>Only select repositories</b> e escolha este repositório.</li>
+            <li>Em <b>Permissions → Repository permissions → Contents</b>, escolha <b>Read and write</b>.</li>
+            <li>Gere o token, copie e cole aqui. Ele fica salvo só neste navegador.</li>
+          </ol>
+        </details>
+        <button type="button" className="adm-link" onClick={() => onEntrar(null)}>
+          Entrar sem token (só editar e baixar backup)
+        </button>
+      </form>
+    </div>
+  )
+}
+
+// ── Painel ───────────────────────────────────────────────────────────────────
+
+// Seções do painel: menu lateral + cabeçalho explicativo de cada uma.
+const ABAS = [
+  {
+    id: 'edicao', grupo: 'Conteúdo', icone: '📅', label: 'Edição',
+    desc: 'Número, ano, situação, Demo Day e cronograma',
+    sobre: 'Dados da edição atual do programa. É aqui que se marca se a edição está em andamento ou concluída, se define a data do Demo Day e se começa uma nova edição.',
+    onde: [['Home', 'home'], ['Ranking', 'ranking']],
+  },
+  {
+    id: 'textos', grupo: 'Conteúdo', icone: '✏️', label: 'Textos e imagens',
+    desc: 'Todos os textos, logo, fundo e rodapé',
+    sobre: 'Tudo o que está escrito no site, separado por página e por seção. Também troca o logo, a foto de fundo do topo e os links do rodapé.',
+    onde: [['Home', 'home'], ['Mentorias', 'mentorias'], ['Tecnova', 'tecnova']],
+  },
+  {
+    id: 'startups', grupo: 'Programa', icone: '🚀', label: 'Startups e pontos',
+    desc: 'Cadastro das startups e lançamento de pontos',
+    sobre: 'As startups participantes da edição. Abra uma startup para preencher o que ela fez em cada ação; o total e o nível são calculados automaticamente.',
+    onde: [['Ranking', 'ranking'], ['Home (lista de empresas)', 'home']],
+  },
+  {
+    id: 'importar', grupo: 'Programa', icone: '📥', label: 'Importar planilha',
+    desc: 'Atualizar os pontos colando da planilha',
+    sobre: 'Atalho para atualizar a pontuação de várias startups de uma vez, colando as células da planilha de controle. Mostra uma prévia antes de aplicar.',
+    onde: [['Ranking', 'ranking']],
+  },
+  {
+    id: 'mentores', grupo: 'Programa', icone: '🧑‍🏫', label: 'Mentores',
+    desc: 'Mentores do Acelera e links de agendamento',
+    sobre: 'Mentores que aparecem na página Mentorias. Com a agenda “aberta”, o card mostra o botão para a startup agendar um horário.',
+    onde: [['Mentorias', 'mentorias']],
+  },
+  {
+    id: 'tecnova', grupo: 'Programa', icone: '🔬', label: 'Mentores Tecnova',
+    desc: 'Página separada do programa Tecnova',
+    sobre: 'Mentores da página avulsa do programa Tecnova (endereço /#tecnova), que não aparece no menu do Acelera.',
+    onde: [['Página Tecnova', 'tecnova']],
+  },
+  {
+    id: 'workshops', grupo: 'Programa', icone: '🎓', label: 'Workshops',
+    desc: 'Trilha formativa: datas, temas e mentores',
+    sobre: 'Os encontros da trilha formativa. A numeração e o status (realizado, hoje, próximo) são automáticos, pela data.',
+    onde: [['Home (Trilha)', 'home']],
+  },
+  {
+    id: 'regras', grupo: 'Configuração', icone: '⚙️', label: 'Regras de pontuação',
+    desc: 'Ações que valem pontos, categorias, níveis',
+    sobre: 'Define como a pontuação funciona: quais ações valem pontos e quanto, como elas se agrupam, os níveis (Explorador, Elite...) e os estágios das startups. Mudou aqui, o ranking inteiro é recalculado.',
+    onde: [['Ranking', 'ranking']],
+  },
+  {
+    id: 'backup', grupo: 'Ferramentas', icone: '💾', label: 'Backup',
+    desc: 'Baixar ou restaurar uma cópia dos dados',
+    sobre: 'Gera um arquivo com todos os dados do painel, para guardar ou levar para outro computador. Restaurar só substitui o rascunho; o site muda depois de publicar.',
+    onde: [],
+  },
+]
+const GRUPOS = [...new Set(ABAS.map(a => a.grupo))]
+
+/** Cabeçalho da seção: o que é + onde aparece no site (abre a pré-visualização). */
+function IntroSecao({ aba }) {
+  return (
+    <header className="adm-intro">
+      <h3><span aria-hidden="true">{aba.icone}</span> {aba.label}</h3>
+      <p>{aba.sobre}</p>
+      {aba.onde.length > 0 && (
+        <p className="adm-intro-onde">
+          Aparece em:{' '}
+          {aba.onde.map(([nome, hash], i) => (
+            <span key={hash + i}>{i > 0 && ' · '}<a href={`?previa#${hash}`} target="_blank" rel="noopener noreferrer">{nome} ↗</a></span>
+          ))}
+        </p>
+      )}
+    </header>
+  )
+}
+
+export default function AdminPage({ showToast }) {
+  const [cfg, setCfg] = useState(() => ler(CHAVE_LOGIN))
+  const [logado, setLogado] = useState(() => Boolean(ler(CHAVE_LOGIN)))
+  if (!logado) return <Login onEntrar={c => { setCfg(c); setLogado(true) }} />
+  return (
+    <Painel
+      cfg={cfg}
+      showToast={showToast}
+      sair={() => { gravar(CHAVE_LOGIN, null); setCfg(null); setLogado(false) }}
+    />
+  )
+}
+
+function Painel({ cfg, showToast, sair }) {
+  const [publicado, setPublicado] = useState(() => completarDados(DADOS_PUBLICADOS))
+  const [dados, setDados] = useState(() => completarDados({ ...DADOS_PUBLICADOS, ...ler(CHAVE_RASCUNHO) }))
+  const [aba, setAba] = useState('startups')
+  const [publicando, setPublicando] = useState(false)
+  const [carregando, setCarregando] = useState(Boolean(cfg))
+
+  const alterado = JSON.stringify(dados) !== JSON.stringify(publicado)
+
+  // Busca a versão mais recente no GitHub (o site pode estar no meio de um deploy).
+  useEffect(() => {
+    if (!cfg) return
+    lerDados(cfg)
+      .then(remoto => {
+        const atual = completarDados(remoto)
+        setPublicado(atual)
+        if (!ler(CHAVE_RASCUNHO)) setDados(atual)
+      })
+      .catch(err => showToast('Não foi possível ler os dados do GitHub: ' + err.message))
+      .finally(() => setCarregando(false))
+  }, [cfg, showToast])
+
+  // Rascunho fica salvo no navegador até publicar ou descartar.
+  useEffect(() => {
+    if (!alterado) { gravar(CHAVE_RASCUNHO, null); return }
+    if (!gravar(CHAVE_RASCUNHO, dados)) {
+      showToast('O rascunho ficou grande demais para salvar no navegador. Publique para não perder as alterações.')
+    }
+  }, [dados, alterado, showToast])
+
+  const alterar = useCallback((nome, valor) => {
+    setDados(d => ({ ...d, [nome]: typeof valor === 'function' ? valor(d[nome]) : valor }))
+  }, [])
+
+  async function onPublicar() {
+    if (!cfg) { showToast('Entre com um token do GitHub para publicar.'); return }
+    if (!window.confirm('Publicar as alterações no site? Ele atualiza em 1–2 minutos.')) return
+    setPublicando(true)
+    try {
+      const { dados: gravados } = await publicar(cfg, dados)
+      gravar(CHAVE_RASCUNHO, null)
+      setPublicado(gravados)
+      setDados(gravados)
+      showToast('Publicado! O site atualiza em 1–2 minutos.')
+    } catch (err) {
+      showToast('Erro ao publicar: ' + err.message)
+    } finally { setPublicando(false) }
+  }
+
+  function descartar() {
+    if (!window.confirm('Descartar todas as alterações não publicadas?')) return
+    setDados(publicado)
+  }
+
+  const totalPts = dados.startups.reduce((s, x) => s + calcularPontos(x, dados.edicao).total, 0)
+  const props = { dados, alterar, showToast }
+
+  return (
+    <div className="admin-panel" style={{ display: 'block' }}>
+      <div className="admin-top">
+        <h2>Painel Administrativo</h2>
+        <div className="adm-top-dir">
+          <span className="adm-repo">{cfg ? `GitHub: ${cfg.repo}` : 'Sem token: publicação desligada'}</span>
+          <a className="logout-btn" href="?previa#home" target="_blank" rel="noopener noreferrer"
+            title="Abre o site com as alterações ainda não publicadas">Pré-visualizar</a>
+          <a className="logout-btn" href="./#home">Ver site</a>
+          <button className="logout-btn" onClick={sair}>Sair</button>
+        </div>
+      </div>
+
+      <div className={`adm-pub${alterado ? ' on' : ''}`} role="status">
+        <span>
+          {carregando ? 'Carregando dados do GitHub...'
+            : alterado ? 'Você tem alterações não publicadas.'
+            : 'Tudo publicado. As alterações ficam salvas neste navegador até você publicar.'}
+        </span>
+        {alterado && (
+          <span className="adm-pub-btns">
+            <button className="btn-c" onClick={descartar} disabled={publicando}>Descartar</button>
+            <button className="btn-s" onClick={onPublicar} disabled={publicando || !cfg}>
+              {publicando ? 'Publicando...' : 'Publicar no site'}
+            </button>
+          </span>
+        )}
+      </div>
+
+      <div className="astats">
+        <div className="astat"><div className="astat-l">Edição</div><div className="astat-v">{dados.edicao.edicao}ª</div></div>
+        <div className="astat"><div className="astat-l">Startups</div><div className="astat-v">{dados.startups.length}</div></div>
+        <div className="astat"><div className="astat-l">Total de pontos</div><div className="astat-v au">{totalPts}</div></div>
+        <div className="astat"><div className="astat-l">Mentores</div><div className="astat-v g">{dados.mentores.length}</div></div>
+      </div>
+
+      <div className="adm-layout">
+        <div className="adm-nav" role="tablist" aria-label="Seções do painel" aria-orientation="vertical">
+          {GRUPOS.map(g => (
+            <div key={g} className="adm-nav-grupo">
+              <span className="adm-nav-tit">{g}</span>
+              {ABAS.filter(t => t.grupo === g).map(t => (
+                <button key={t.id} role="tab" aria-selected={aba === t.id} aria-label={t.label}
+                  className={`adm-nav-item${aba === t.id ? ' on' : ''}`} onClick={() => setAba(t.id)}>
+                  <span className="adm-nav-ico" aria-hidden="true">{t.icone}</span>
+                  <span><b>{t.label}</b><small>{t.desc}</small></span>
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+
+        <div className="adm-main" role="tabpanel">
+          <IntroSecao aba={ABAS.find(t => t.id === aba)} />
+          {aba === 'edicao' && <TabEdicao {...props} />}
+          {aba === 'regras' && <TabRegras {...props} />}
+          {aba === 'textos' && <TabTextos {...props} />}
+          {aba === 'startups' && <TabStartups {...props} />}
+          {aba === 'importar' && <TabImportar {...props} irPara={setAba} />}
+          {aba === 'mentores' && <TabMentores {...props} programa="acelera" />}
+          {aba === 'tecnova' && <TabMentores {...props} programa="tecnova" />}
+          {aba === 'workshops' && <TabWorkshops {...props} />}
+          {aba === 'backup' && <TabBackup {...props} setDados={setDados} />}
+        </div>
+      </div>
+    </div>
+  )
+}

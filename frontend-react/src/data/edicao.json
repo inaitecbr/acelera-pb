@@ -1,0 +1,153 @@
+{
+  "programa": "Acelera Pedra Branca",
+  "edicao": 6,
+  "ano": 2026,
+  "status": "em_andamento",
+  "demoDay": "",
+  "anoFundacaoInaitec": 2010,
+  "tecnovaNome": "Tecnova III",
+  "cronograma": [
+    {
+      "titulo": "Inscrições",
+      "sub": "",
+      "data": "",
+      "status": "pendente"
+    },
+    {
+      "titulo": "Pré-Seleção",
+      "sub": "",
+      "data": "",
+      "status": "pendente"
+    },
+    {
+      "titulo": "Bootcamp",
+      "sub": "Kickoff · City Lab",
+      "data": "",
+      "status": "pendente"
+    },
+    {
+      "titulo": "Aceleração",
+      "sub": "Trilha + Mentorias",
+      "data": "",
+      "status": "pendente"
+    },
+    {
+      "titulo": "Demo Day",
+      "sub": "",
+      "data": "",
+      "status": "pendente"
+    }
+  ],
+  "criterios": [
+    {
+      "id": "aula",
+      "nome": "Aulas assistidas",
+      "tipo": "quantidade",
+      "pontos": 10,
+      "categoria": "engajamento",
+      "colunaPlanilha": "Aulas"
+    },
+    {
+      "id": "mentoria",
+      "nome": "Horas de mentoria",
+      "tipo": "quantidade",
+      "pontos": 5,
+      "categoria": "engajamento",
+      "colunaPlanilha": "Mentoria"
+    },
+    {
+      "id": "falta",
+      "nome": "Faltas em mentoria",
+      "tipo": "quantidade",
+      "pontos": -5,
+      "categoria": "engajamento",
+      "colunaPlanilha": "Faltas mentoria"
+    },
+    {
+      "id": "canvas",
+      "nome": "Canvas feito",
+      "tipo": "sim_nao",
+      "pontos": 15,
+      "categoria": "desenvolvimento",
+      "colunaPlanilha": "Canvas"
+    },
+    {
+      "id": "entrevistas",
+      "nome": "Entrevistas realizadas",
+      "tipo": "sim_nao",
+      "pontos": 15,
+      "categoria": "desenvolvimento",
+      "colunaPlanilha": "Entrevistas"
+    },
+    {
+      "id": "mvp",
+      "nome": "MVP funcional",
+      "tipo": "sim_nao",
+      "pontos": 30,
+      "categoria": "desenvolvimento",
+      "colunaPlanilha": "MVP"
+    },
+    {
+      "id": "testando",
+      "nome": "Pessoas testando",
+      "tipo": "sim_nao",
+      "pontos": 30,
+      "categoria": "tracao",
+      "colunaPlanilha": "Pessoas testando"
+    },
+    {
+      "id": "pagantes",
+      "nome": "Clientes pagantes",
+      "tipo": "sim_nao",
+      "pontos": 40,
+      "categoria": "tracao",
+      "colunaPlanilha": "Clientes pagantes"
+    }
+  ],
+  "categorias": [
+    {
+      "id": "engajamento",
+      "nome": "Engajamento",
+      "cor": "#60C4D8"
+    },
+    {
+      "id": "desenvolvimento",
+      "nome": "Desenvolvimento",
+      "cor": "#00C08B"
+    },
+    {
+      "id": "tracao",
+      "nome": "Tração",
+      "cor": "#FA8400"
+    }
+  ],
+  "estagios": [
+    "Ideação",
+    "Operação",
+    "Tração",
+    "Escala"
+  ],
+  "niveis": [
+    {
+      "nome": "Explorador",
+      "min": 0
+    },
+    {
+      "nome": "Construtor",
+      "min": 50
+    },
+    {
+      "nome": "Acelerador",
+      "min": 150
+    },
+    {
+      "nome": "Destaque",
+      "min": 300
+    },
+    {
+      "nome": "Elite",
+      "min": 500
+    }
+  ],
+  "atualizadoEm": "2026-12-09T19:24:14.207Z"
+}

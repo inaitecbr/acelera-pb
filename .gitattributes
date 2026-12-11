@@ -1,0 +1,8 @@
+# Quebras de linha padronizadas (LF) em todos os sistemas
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
