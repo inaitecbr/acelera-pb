@@ -11,7 +11,7 @@
       "titulo": "Inscrições",
       "sub": "",
       "data": "",
-      "status": "concluido"
+      "status": "pendente"
     },
     {
       "titulo": "Pré-Seleção",
@@ -149,5 +149,5 @@
       "min": 500
     }
   ],
-  "atualizadoEm": "2026-12-11T18:46:58.809Z"
+  "atualizadoEm": "2026-12-11T18:51:07.767Z"
 }
