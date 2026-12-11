@@ -1,7 +1,7 @@
 {
   "programa": "Acelera Pedra Branca",
   "edicao": 6,
-  "ano": 2026,
+  "ano": 2027,
   "status": "em_andamento",
   "demoDay": "",
   "anoFundacaoInaitec": 2010,
@@ -11,7 +11,7 @@
       "titulo": "Inscrições",
       "sub": "",
       "data": "",
-      "status": "pendente"
+      "status": "concluido"
     },
     {
       "titulo": "Pré-Seleção",
@@ -149,5 +149,5 @@
       "min": 500
     }
   ],
-  "atualizadoEm": "2026-12-09T19:24:14.207Z"
+  "atualizadoEm": "2026-12-11T18:46:58.809Z"
 }
