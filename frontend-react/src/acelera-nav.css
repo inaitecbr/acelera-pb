@@ -43,8 +43,8 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;overflow-x:hidden}
-body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:15px;font-weight:400;line-height:1.55;min-height:100vh;overflow-x:hidden}
-button{font-family:var(--body)}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:max(14px, 1rem);font-weight:400;line-height:1.55;min-height:100vh;overflow-x:hidden}
+button{font-family:var(--body);min-height:44px;min-width:44px}
 input,select,textarea{font-family:var(--body)}
 
 /* ── ACESSIBILIDADE: foco por teclado ── */
@@ -112,7 +112,7 @@ nav.nav-scrolled{
 
 /* Desktop center items — always visible on wide screens */
 .nav-center{display:flex;gap:4px;align-items:center}
-.nav-btn{padding:5px 14px;font-size:13px;color:rgba(255,255,255,0.55);background:transparent;border:none;border-radius:99px;transition:all .18s;white-space:nowrap;cursor:pointer;outline:none;text-decoration:none;display:inline-block}
+.nav-btn{padding:5px 14px;font-size:13px;color:rgba(255,255,255,0.55);background:transparent;border:none;border-radius:99px;transition:all .18s;white-space:nowrap;cursor:pointer;outline:none;text-decoration:none;display:inline-block;min-height:40px}
 .nav-btn:focus-visible{outline:2px solid rgba(255,255,255,0.3);outline-offset:2px}
 .nav-btn:hover{color:var(--orange);background:transparent}
 .nav-btn.on{color:var(--orange);background:transparent}
@@ -130,10 +130,7 @@ nav.nav-scrolled{
 .page{display:none;min-height:100vh}
 .page.on{display:block}
 /* ranking, admin e mentorias não têm hero full-screen — precisam de espaço para a nav fixa */
-#page-mentorias,
-#page-ranking,
-#admin-panel,
-#admin-gate{padding-top:80px}
+#page-ranking{padding-top:80px}
 
 /* HOME */
 .hero{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5rem 2rem 4rem;overflow:hidden}
@@ -176,7 +173,7 @@ nav.nav-scrolled{
     0 4px 16px rgba(0, 0, 0, 0.25)}
 .pill-dot{width:6px;height:6px;background:var(--orange);border-radius:50%;animation:blink 2s infinite}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
-.hero h1{font-family:var(--head);font-size:clamp(44px,6.5vw,80px);font-weight:800;line-height:1.0;letter-spacing:-.03em;position:relative;z-index:5;margin-bottom:1.5rem}
+.hero h1{font-family:var(--head);font-size:clamp(44px,6.5vw,80px);font-weight:800;line-height:1.0;letter-spacing:-.03em;position:relative;z-index:5;margin-bottom:1.5rem;overflow-wrap:break-word}
 .hero h1 .hi{color:var(--orange);font-style:italic;font-weight:600}
 .hero-sub{font-size:clamp(14px,1.8vw,18px);color:rgba(255,255,255,0.55);max-width:520px;font-weight:400;position:relative;z-index:5;margin-bottom:2.5rem;line-height:1.55}
 .hero-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;position:relative;z-index:5}
@@ -206,22 +203,20 @@ nav.nav-scrolled{
     0 8px 28px rgba(0, 0, 0, 0.22)}
 .hero-nums{display:flex;flex-wrap:wrap;justify-content:center;margin-top:4rem;padding-top:2rem !important;border-top:1px solid rgba(255, 255, 255, 0.07) !important;position:relative;z-index:5;list-style:none;padding-left:0;margin-bottom:0;
   gap: 12px !important}
-.hero-nums > div{text-align:center;padding:0 2.5rem}
-.hero-nums > div + div{border-left:none !important}
-/* suporte a <dl> semântico */
-.hero-nums dt{order:2;font-size:11px;color:rgba(255,255,255,0.55);text-transform:uppercase;letter-spacing:.07em;margin-top:6px;font-weight:400}
-.hero-nums dd{order:1;font-family:var(--head);font-size:48px;font-weight:800;color:var(--orange);line-height:1;margin:0;display:block}
-.hero-nums > div{display:flex;flex-direction:column;
+.hero-nums > div{text-align:center;padding:1.25rem 2rem !important;display:flex;flex-direction:column;
   background: rgba(255, 255, 255, 0.06);
   border-radius: 16px;
   border: 1px solid rgba(255, 255, 255, 0.10);
-  padding: 1.25rem 2rem !important;
   box-shadow:
     inset 0 1.5px 0 rgba(255, 255, 255, 0.16),
     inset 0 -1px 0 rgba(0, 0, 0, 0.10),
     0 4px 20px rgba(0, 0, 0, 0.20);
   transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1),
               box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1)}
+.hero-nums > div + div{border-left:none !important}
+/* suporte a <dl> semântico */
+.hero-nums dt{order:2;font-size:11px;color:rgba(255,255,255,0.55);text-transform:uppercase;letter-spacing:.07em;margin-top:6px;font-weight:400}
+.hero-nums dd{order:1;font-family:var(--head);font-size:48px;font-weight:800;color:var(--orange);line-height:1;margin:0;display:block}
 .hnum-v{font-family:var(--head);font-size:48px;font-weight:800;color:var(--orange);line-height:1}
 .hnum-l{font-size:11px;color:rgba(255,255,255,0.55);text-transform:uppercase;letter-spacing:.07em;margin-top:6px}
 
@@ -255,7 +250,7 @@ nav.nav-scrolled{
 .pill-card:hover::after{opacity:1}
 .pill-ico{font-size:24px;color:var(--orange);display:flex;margin-bottom:.875rem;margin-top:1.5rem;transition:transform .25s}
 .pill-card:hover .pill-ico{transform:scale(1.15) rotate(-4deg)}
-.pill-t{font-family:var(--head);font-size:16px;font-weight:700;margin-bottom:.4rem}
+.pill-t{font-family:var(--head);font-size:16px;font-weight:700;margin-bottom:.4rem;overflow-wrap:anywhere}
 .pill-d{font-size:13px;color:rgba(255,255,255,0.55);line-height:1.65}
 
 .startups-sec{padding:5rem 2rem;background:var(--bg)}
@@ -276,9 +271,7 @@ nav.nav-scrolled{
 .chip-n{display:block;font-family:var(--head);font-size:14px;font-weight:700;margin-bottom:3px;transition:color .2s}
 .chip:hover .chip-n{color:var(--green)}
 .chip-a{display:block;font-size:12px;color:rgba(255,255,255,0.55);margin-bottom:6px}
-.chip-s{display:inline-block;font-size:10px;font-weight:500;padding:2px 8px;border-radius:99px;letter-spacing:.03em}
-/* Cor do estágio: vem do tema (site.tema.estagios) pela variável --cor-estagio, definida no próprio chip. */
-.chip-s{--cor-estagio:var(--accent);background:color-mix(in srgb, var(--cor-estagio) 18%, transparent);color:var(--cor-estagio)}
+.chip-s{display:inline-block;font-size:10px;font-weight:500;padding:2px 8px;border-radius:99px;letter-spacing:.03em;--cor-estagio:var(--accent);background:color-mix(in srgb, var(--cor-estagio) 18%, transparent);color:var(--cor-estagio)}
 
 /* RANKING */
 .rk-header{padding:1.25rem 2rem 1rem;text-align:left;
@@ -304,7 +297,11 @@ nav.nav-scrolled{
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
     0 8px 32px rgba(0, 0, 0, 0.20)}
-.rrow{display:flex;flex-direction:column;border-radius:0;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,0.07);transition:background var(--dur-fast) var(--ease-smooth);cursor:pointer}
+.rrow{display:flex;flex-direction:column;border-radius:0;background:transparent !important;border:none !important;border-bottom:1px solid rgba(255, 255, 255, 0.07) !important;transition:background 0.18s !important;cursor:pointer;min-height:56px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none !important;
+  will-change: auto}
 .rrow:last-child{border-bottom:none !important}
 .rrow:hover{background:rgba(255, 255, 255, 0.04) !important;
   box-shadow: inset 2px 0 0 color-mix(in srgb, var(--orange) 45%, transparent) !important;
@@ -394,9 +391,6 @@ nav.nav-scrolled{
 
 .toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--surf2);border:1px solid var(--border2);border-radius:var(--r);padding:.75rem 1.25rem;font-size:13px;color:var(--text);display:flex;align-items:center;gap:8px;transform:translateY(80px);opacity:0;transition:all .3s;z-index:999;pointer-events:none}
 .toast.show{transform:translateY(0);opacity:1}
-
-/* ── HORIZONTAL TIMELINE ── */
-.crono-sec{padding:5rem 2rem;background:var(--surf);overflow:hidden}
 
 /* ── TRILHA / WORKSHOPS ── */
 .workshops-sec{padding:5rem 2rem;background:var(--bg)}
@@ -556,8 +550,8 @@ nav.nav-scrolled{
   }
   .hnum-v{font-size:26px}
 
-  /* SECTIONS */
-  .sobre,.startups-sec,.crono-sec,.workshops-sec{padding:3.5rem 1.25rem}
+  /* SECTIONS (o .crono-sec tem padding próprio, que sempre valeu também no celular) */
+  .sobre,.startups-sec,.workshops-sec{padding:3.5rem 1.25rem}
   .si{max-width:100%}
   .sec-h{font-size:clamp(24px,7vw,36px)}
 
@@ -612,7 +606,6 @@ nav.nav-scrolled{
   .pill-card{padding:1.5rem}
 
   /* Chips grid */
-  .chips{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
 
   /* Ranking */
   .rk-header{padding:.5rem 1rem 1rem}
@@ -655,9 +648,6 @@ nav.nav-scrolled{
   .chips{grid-template-columns:1fr}
   .ws-bio-photo{height:140px}
 }
-
-/* ── HORIZONTAL TIMELINE ── */
-.crono-sec{padding:5rem 2rem;background:var(--surf);overflow:hidden}
 
 /* ── HORIZONTAL TIMELINE (redesigned) ── */
 @keyframes crono-pulse{
@@ -936,7 +926,6 @@ button.nav-logo:active {
 /* ══════════════════════════════════════════════
    MAPA DA EXPEDIÇÃO  —  Mario World Style
 ══════════════════════════════════════════════ */
-#expmap-svg{display:block;width:100%;height:auto}
 
 /* ══════════════════════════════════════════════
    PÓDIO  —  Gaming Shield Style (INAITEC)
@@ -983,28 +972,14 @@ button.nav-logo:active {
 #main-content:focus{outline:none}
 
 /* Alvos de toque mínimos — WCAG 2.5.8 / Apple HIG 44pt */
-button,
 a,
 [role="button"]{min-height:44px;min-width:44px}
-.nav-btn{min-height:40px}
-.rrow{min-height:56px;
-  background: transparent !important;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border: none !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
-  box-shadow: none !important;
-  transition: background 0.18s !important;
-  will-change: auto}
-
-/* Texto: tamanho mínimo legível em zoom 200% */
-body{font-size:max(14px, 1rem)}
 
 /* ══════════════════════════════════════════════
    PÁGINA MENTORIAS
 ══════════════════════════════════════════════ */
 
-#page-mentorias{min-height:100vh}
+#page-mentorias{padding-top:80px;min-height:100vh}
 
 .ment-hero{
   padding:7rem 2rem 4rem;
@@ -1096,7 +1071,7 @@ body{font-size:max(14px, 1rem)}
   color:var(--orange);
 }
 .ment-tag--soon{color:rgba(255,255,255,0.35)}
-.ment-nome{font-family:var(--head);font-size:17px;font-weight:700;line-height:1.2;color:#fff}
+.ment-nome{font-family:var(--head);font-size:17px;font-weight:700;line-height:1.2;color:#fff;overflow-wrap:anywhere}
 .ment-esp{font-size:12px;color:rgba(255,255,255,0.45);font-weight:500}
 
 /* ── Bio ── */
@@ -1476,18 +1451,15 @@ body{font-size:max(14px, 1rem)}
 .pill-card .txt-mais{position:relative;z-index:2}
 .ment-card .txt-mais{margin-top:-.65rem}
 
-.ment-nome,.pill-t{overflow-wrap:anywhere}
-.hero h1{overflow-wrap:break-word}
-
 /* Cronograma: sombra + seta do lado que ainda tem etapas fora da tela */
 .trilho{position:relative;margin-top:3.5rem}
 .trilho > .crono-h-track{margin-top:0}
-.trilho::before,.trilho::after{
+.trilho::before{
   content:'';position:absolute;top:0;bottom:0;width:56px;z-index:3;pointer-events:none;
-  opacity:0;transition:opacity .2s;
-}
-.trilho::before{left:0;background:linear-gradient(90deg,color-mix(in srgb, var(--bg) 96%, white),transparent)}
-.trilho::after{right:0;background:linear-gradient(270deg,color-mix(in srgb, var(--bg) 96%, white),transparent)}
+  opacity:0;transition:opacity .2s;left:0;background:linear-gradient(90deg,color-mix(in srgb, var(--bg) 96%, white),transparent)}
+.trilho::after{
+  content:'';position:absolute;top:0;bottom:0;width:56px;z-index:3;pointer-events:none;
+  opacity:0;transition:opacity .2s;right:0;background:linear-gradient(270deg,color-mix(in srgb, var(--bg) 96%, white),transparent)}
 .trilho.tem-esq::before,.trilho.tem-dir::after{opacity:1}
 .trilho-seta{
   position:absolute;top:1px;z-index:4;width:34px;height:34px;border-radius:50%;
