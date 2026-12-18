@@ -26,8 +26,8 @@
 
   /* ── Misc ── */
   --r:16px;--rl:20px;--radius:16px;
-  --head:'Satoshi','General Sans','Plus Jakarta Sans',Arial,sans-serif;
-  --body:'Satoshi','General Sans','Plus Jakarta Sans',Arial,sans-serif;
+  --head:'Satoshi',Arial,sans-serif;
+  --body:'Satoshi',Arial,sans-serif;
 
   /* ── Animação ── */
   --ease-smooth:cubic-bezier(0.4, 0, 0.2, 1);
