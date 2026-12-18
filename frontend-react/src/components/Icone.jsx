@@ -8,7 +8,7 @@
 import {
   Accessibility, ArrowDown, ArrowUp, BookOpen, CalendarDays, ChartColumn, Check, ChevronLeft,
   ChevronDown, ChevronRight, Crown, ExternalLink, FileSpreadsheet, Flag, FolderOpen, Gem, GraduationCap,
-  Handshake, Lightbulb, Medal, Megaphone, Microscope, Pencil, Rocket, Save, Settings, Sparkles,
+  Handshake, Lightbulb, Medal, Megaphone, Pencil, Rocket, Save, Settings, Sparkles,
   Star, Target, Trophy, Users, X, Zap,
 } from 'lucide-react'
 
@@ -21,7 +21,7 @@ export const ICONES = {
   // interface
   check: Check, 'seta-esquerda': ChevronLeft, 'seta-direita': ChevronRight, expandir: ChevronDown, acessibilidade: Accessibility,
   'seta-cima': ArrowUp, 'seta-baixo': ArrowDown, fechar: X, 'link-externo': ExternalLink, pasta: FolderOpen,
-  editar: Pencil, planilha: FileSpreadsheet, formatura: GraduationCap, microscopio: Microscope,
+  editar: Pencil, planilha: FileSpreadsheet, formatura: GraduationCap,
   configuracoes: Settings, salvar: Save,
 }
 

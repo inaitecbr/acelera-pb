@@ -116,7 +116,6 @@ export const MARCADORES = [
   ['{demoDay}', 'data do Demo Day'],
   ['{workshops}', 'quantidade de workshops'],
   ['{niveis}', 'lista de níveis (Explorador → ...)'],
-  ['{tecnova}', 'nome do programa Tecnova'],
   ['{anoAtual}', 'ano de hoje'],
 ]
 
@@ -138,7 +137,6 @@ export function derivar(bruto) {
     '{demoDay}': edicao.demoDay ? formatarData(edicao.demoDay) : ui.dataVazia,
     '{workshops}': workshops.length,
     '{niveis}': [...niveis].sort((a, b) => a.min - b.min).map(nv => nv.nome).join(' → '),
-    '{tecnova}': edicao.tecnovaNome || 'Tecnova',
     '{anoAtual}': new Date().getFullYear(),
   }
   valores['{edicao}'] = String(ui.formatoEdicao).replace('{n}', n)

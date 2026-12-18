@@ -1,7 +1,6 @@
 # Acelera Pedra Branca — site da gamificação
 
-Site do programa de aceleração do INAITEC: ranking das startups, cronograma, trilha de workshops e mentores
-(mais a página avulsa de mentores do Tecnova em `/#tecnova`).
+Site do programa de aceleração do INAITEC: ranking das startups, cronograma, trilha de workshops e mentores.
 
 - **Site:** https://inaitecbr.github.io/acelera-pb/
 - **Painel admin:** https://inaitecbr.github.io/acelera-pb/#admin
@@ -58,9 +57,9 @@ frontend-react/
       github.js                leitura e publicação via API do GitHub (checagem de conflito)
       planilha.js              importação de planilha colada (TSV/CSV)
       links.js                 validação dos links (bloqueia a publicação)
-      seo.js                   metadados do <head> e da página tecnova.html
+      seo.js                   metadados do <head> (título, descrição, og:*, ícone)
     components/                Nav, Footer, Icone (Lucide), ranking/, TextoRecolhivel, TrilhoRolavel...
-    pages/                     Home, Ranking, Mentorias, MentoriasTecnova
+    pages/                     Home, Ranking, Mentorias
     pages/admin/               painel admin (carregado só ao abrir #admin) — uma aba por arquivo
     acelera-nav.css, liquid-glass.css   estilos (só variáveis CSS para cores)
   tests/
@@ -167,7 +166,7 @@ Configuração (uma vez): **Settings → Pages → Source: GitHub Actions**.
   (nomes em português; o admin escolhe pelo nome).
 - **Fonte:** Satoshi Variable (pesos 300–900, normal e itálico) pelo CDN do Fontshare, declarada no `index.html`.
   O arquivo da fonte não fica no repositório: a licença do Fontshare não permite distribuí-lo num repositório público.
-- **Metadados** (`<title>`, descrição, `og:*`, ícone) do `index.html` e do `tecnova.html` são gerados no build a partir
-  do `site.json` (plugin em `vite.config.js`). Por isso não existe `public/tecnova.html`.
+- **Metadados** (`<title>`, descrição, `og:*`, ícone) do `index.html` são gerados no build a partir do `site.json`
+  (plugin em `vite.config.js`).
 - Não renomeie campos dos JSON de `src/data/`: o site publicado e os backups da equipe usam esses nomes.
 - Rode `npm test` antes de enviar. O workflow roda os mesmos testes e bloqueia o deploy se algum falhar.

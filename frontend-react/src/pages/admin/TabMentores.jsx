@@ -50,7 +50,7 @@ export default function TabMentores({ dados, alterar, showToast, programa }) {
   const [editando, setEditando] = useState(null)
   const mentores = dados.mentores.filter(m => (m.programa || 'acelera') === programa)
   const abertos = mentores.filter(m => m.status === 'aberta').length
-  const pagina = programa === 'tecnova' ? `/#tecnova (${dados.edicao.tecnovaNome || 'Tecnova'})` : 'Mentorias'
+  const pagina = 'Mentorias'
 
   function salvar(m) {
     alterar('mentores', l => salvarItem(l, m))

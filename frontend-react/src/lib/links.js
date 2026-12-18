@@ -29,8 +29,7 @@ export function problemasDeLinks(dados) {
   })
   for (const m of dados.mentores || []) {
     if (erroDeLink(m.calendarUrl)) {
-      const aba = (m.programa || 'acelera') === 'tecnova' ? 'Mentores Tecnova' : 'Mentores'
-      lista.push(`${aba} → ${m.nome || 'mentor sem nome'} → Link de agendamento`)
+      lista.push(`Mentores → ${m.nome || 'mentor sem nome'} → Link de agendamento`)
     }
   }
   return lista

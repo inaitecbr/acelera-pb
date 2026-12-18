@@ -78,16 +78,6 @@
     "titulo2Concluida": "guiou a {n} edição",
     "subConcluida": "Sessões individuais de 1 hora, one-on-one, com os especialistas que acompanharam as startups da {n} edição."
   },
-  "tecnova": {
-    "marca": "INAITEC · {tecnova}",
-    "titulo1": "Suporte técnico especializado",
-    "titulo2": "ao longo da jornada de inovação",
-    "sub": "Sessões individuais de uma hora. Escolha um especialista com agenda aberta na sua área prioritária e confirme direto o horário.",
-    "vazio": "Nenhuma agenda aberta no momento. Em breve novos horários.",
-    "rodape": "Programa {tecnova} — INAITEC",
-    "seoTitulo": "Especialistas INAITEC para destravar etapas técnicas do seu projeto",
-    "seoDescricao": "Sessões individuais de uma hora. Escolha um especialista com agenda aberta na sua área prioritária e confirme direto o horário."
-  },
   "rodape": {
     "descricao": "Programa de aceleração de startups do ecossistema Pedra Branca.\nHub de Inovação e Tecnologia — INAITEC",
     "local": "Parque Pedra Branca — Palhoça, SC",
@@ -232,10 +222,6 @@
       "tagVitrine": "Mentor · {edicao}",
       "agendar": "Agendar horário →",
       "agendarAria": "Agendar mentoria com {nome}"
-    },
-    "tecnova": {
-      "tituloAba": "{tecnova} — Mentorias",
-      "tag": "{tecnova} · Mentorias"
     },
     "rodape": {
       "colunaPrograma": "Programa",

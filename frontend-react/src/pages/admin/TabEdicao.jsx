@@ -97,9 +97,6 @@ export default function TabEdicao({ dados, alterar, showToast }) {
           <Campo label="Data do Demo Day" tipo="date" valor={ed.demoDay} onChange={set('demoDay')} dica="A home mostra a contagem regressiva. Sem data, aparece “a definir”." />
           <Campo label="Ano de fundação do INAITEC" tipo="number" valor={ed.anoFundacaoInaitec} onChange={set('anoFundacaoInaitec')} dica="A home calcula sozinha os “Anos INAITEC” a partir deste ano." />
         </div>
-        <div className="frow f3">
-          <Campo label="Nome do programa Tecnova" valor={ed.tecnovaNome} onChange={set('tecnovaNome')} dica="Nome usado na página separada de mentores do Tecnova (/#tecnova)." />
-        </div>
         {ed.status === 'em_andamento' && (
           <p className="adm-dica">Ao terminar a edição, mude a situação para “Concluída”: o ranking passa a mostrar “Resultado final”.</p>
         )}

@@ -94,7 +94,7 @@ const ABAS = [
     id: 'textos', grupo: 'Conteúdo', icone: 'editar', label: 'Textos e imagens',
     desc: 'Todos os textos, logo, fundo e rodapé',
     sobre: 'Os textos do site, separados por página e por seção, incluindo menu e botões. Também troca o logo, a foto de fundo do topo, as cores e os links do rodapé.',
-    onde: [['Home', 'home'], ['Mentorias', 'mentorias'], ['Tecnova', 'tecnova']],
+    onde: [['Home', 'home'], ['Mentorias', 'mentorias']],
   },
   {
     id: 'startups', grupo: 'Programa', icone: 'foguete', label: 'Startups e pontos',
@@ -113,12 +113,6 @@ const ABAS = [
     desc: 'Mentores do Acelera e links de agendamento',
     sobre: 'Mentores que aparecem na página Mentorias. Com a agenda “aberta”, o card mostra o botão para a startup agendar um horário.',
     onde: [['Mentorias', 'mentorias']],
-  },
-  {
-    id: 'tecnova', grupo: 'Programa', icone: 'microscopio', label: 'Mentores Tecnova',
-    desc: 'Página separada do programa Tecnova',
-    sobre: 'Mentores da página avulsa do programa Tecnova (endereço /#tecnova), que não aparece no menu do Acelera.',
-    onde: [['Página Tecnova', 'tecnova']],
   },
   {
     id: 'workshops', grupo: 'Programa', icone: 'formatura', label: 'Workshops',
@@ -427,7 +421,6 @@ function Painel({ cfg, showToast, sair }) {
             {aba === 'startups' && <TabStartups {...props} />}
             {aba === 'importar' && <TabImportar {...props} irPara={setAba} />}
             {aba === 'mentores' && <TabMentores {...props} programa="acelera" />}
-            {aba === 'tecnova' && <TabMentores {...props} programa="tecnova" />}
             {aba === 'workshops' && <TabWorkshops {...props} />}
             {aba === 'backup' && <TabBackup {...props} setDados={setDados} />}
             </ErrorBoundary>

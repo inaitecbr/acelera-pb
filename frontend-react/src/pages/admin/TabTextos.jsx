@@ -45,12 +45,6 @@ const DESCRICOES = {
   'mentorias.titulo1Concluida': 'Primeira linha do título depois da edição concluída.',
   'mentorias.titulo2Concluida': 'Segunda linha (em laranja) depois da edição concluída.',
   'mentorias.subConcluida': 'Texto de apresentação depois da edição concluída.',
-  'tecnova.marca': 'Faixa no topo da página Tecnova. {tecnova} vira o nome do programa.',
-  'tecnova.rodape': 'Faixa no rodapé da página Tecnova.',
-  'tecnova.titulo1': 'Primeira linha do título da página.',
-  'tecnova.titulo2': 'Segunda linha, em laranja.',
-  'tecnova.sub': 'Texto de apresentação abaixo do título.',
-  'tecnova.vazio': 'Aparece quando nenhum mentor do Tecnova está com a agenda aberta.',
   'rodape.descricao': 'Texto ao lado do logo no rodapé. Enter quebra a linha.',
   'rodape.local': 'Linha de endereço abaixo da descrição.',
   'rodape.linkedin': 'Endereço da página no LinkedIn. Deixe vazio para esconder o ícone.',
@@ -60,8 +54,6 @@ const DESCRICOES = {
   'rodape.credito': 'Assinatura no canto inferior direito.',
   'seo.descricao': 'Texto de 1 ou 2 frases (até ~160 caracteres) que aparece no Google e no cartão do link.',
   'seo.urlSite': 'Só preencha se o site tiver domínio próprio (ex.: https://acelera.inaitec.com.br/). Vazio: usa o endereço do GitHub Pages.',
-  'tecnova.seoTitulo': 'Título do cartão quando alguém compartilha o link /tecnova.html.',
-  'tecnova.seoDescricao': 'Descrição do cartão quando alguém compartilha o link /tecnova.html.',
   // Interface
   'interface.formatoEdicao': 'Como o número da edição aparece em todo o site. {n} vira “6ª”.',
   'interface.dataVazia': 'Texto no lugar de uma data que ainda não foi preenchida (Demo Day, workshops).',
@@ -99,8 +91,6 @@ const DESCRICOES = {
   'interface.mentores.secaoEmBreve': 'Título da seção de mentores com agenda “em breve”.',
   'interface.mentores.secaoEncerrada': 'Título da seção de mentores com agenda fechada.',
   'interface.workshops.prefixoMentor': 'Antes da especialidade, no perfil que abre ao clicar no workshop.',
-  'interface.tecnova.tituloAba': 'Nome da aba do navegador na página Tecnova.',
-  'interface.tecnova.tag': 'Texto pequeno acima do título da página Tecnova.',
   'interface.rodape.demoDay': 'Linha fixa na coluna Programa do rodapé.',
   'interface.rodape.edicao': 'Linha fixa na coluna Sobre do rodapé.',
   'interface.rodape.ariaLinkedin': 'Lido por leitores de tela no ícone do LinkedIn.',
@@ -247,10 +237,6 @@ export default function TabTextos({ dados, alterar, showToast }) {
           onChange={v => alterar('site', s => ({ ...s, imagens: { ...s.imagens, compartilhamento: v } }))}
           dica="Ideal: 1200 × 630 px. Sem imagem, o cartão aparece só com texto." />
         {CI('seo.urlSite', 'Endereço do site (opcional)')}
-        <div className="frow f2">
-          {CI('tecnova.seoTitulo', 'Página Tecnova: título')}
-          {CI('tecnova.seoDescricao', 'Página Tecnova: descrição')}
-        </div>
       </Grupo>
 
       <Grupo titulo="Home — topo" descricao="A primeira tela da home: título grande, frase de apresentação e os números em destaque.">
@@ -333,19 +319,6 @@ export default function TabTextos({ dados, alterar, showToast }) {
           {C('mentorias', 'titulo2Concluida', 'Título linha 2 — concluída')}
         </div>
         {C('mentorias', 'subConcluida', 'Texto — concluída', area)}
-      </Grupo>
-
-      <Grupo titulo="Página Tecnova (/#tecnova)" descricao="Página avulsa de mentores do programa Tecnova (não aparece no menu).">
-        <div className="frow f2">
-          {C('tecnova', 'marca', 'Barra do topo')}
-          {C('tecnova', 'rodape', 'Barra do rodapé')}
-        </div>
-        <div className="frow f2">
-          {C('tecnova', 'titulo1', 'Título linha 1')}
-          {C('tecnova', 'titulo2', 'Título linha 2')}
-        </div>
-        {C('tecnova', 'sub', 'Texto', area)}
-        {C('tecnova', 'vazio', 'Mensagem quando não há agenda aberta')}
       </Grupo>
 
       <Grupo titulo="Cores da marca" descricao="Cores usadas em todo o site: botões, destaques, fundo, pódio, níveis, estágios das startups e avatares do ranking.">
@@ -474,10 +447,6 @@ export default function TabTextos({ dados, alterar, showToast }) {
           {CI('interface.mentores.tagVitrine', 'Etiqueta sem agenda aberta')}
           {CI('interface.mentores.secaoEmBreve', 'Seção “em breve”')}
           {CI('interface.mentores.secaoEncerrada', 'Seção “encerrada”')}
-        </div>
-        <div className="frow f2">
-          {CI('interface.tecnova.tituloAba', 'Tecnova: título da aba')}
-          {CI('interface.tecnova.tag', 'Tecnova: etiqueta')}
         </div>
 
         <span className="fl">Rodapé</span>

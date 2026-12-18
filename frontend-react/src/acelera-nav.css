@@ -1107,37 +1107,6 @@ a,
   .ment-grid{grid-template-columns:1fr}
 }
 
-/* ══════════════════════════════════════════════
-   PÁGINA MENTORIAS TECNOVA III (standalone, sem Nav/Footer do Acelera)
-══════════════════════════════════════════════ */
-
-.tecnova-standalone{
-  min-height:100vh;display:flex;flex-direction:column;
-  background:
-    radial-gradient(ellipse 1100px 650px at 50% -8%, rgba(255,255,255,0.14), transparent 62%),
-    var(--bg);
-}
-.tecnova-standalone .ment-hero{padding-top:4rem}
-
-.tecnova-bar{
-  padding:1.25rem 2rem;
-  border-bottom:1px solid var(--border);
-  text-align:center;
-}
-.tecnova-bar--footer{
-  border-bottom:none;
-  border-top:1px solid var(--border);
-  margin-top:auto;
-}
-.tecnova-brand{
-  font-family:var(--head);
-  font-size:13px;
-  font-weight:700;
-  letter-spacing:.08em;
-  text-transform:uppercase;
-  color:rgba(255,255,255,0.65);
-}
-
 /* Alto contraste — reforçar bordas e texto */
 @media (forced-colors: active){
   .rrow{border:1px solid ButtonText}

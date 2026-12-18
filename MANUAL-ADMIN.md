@@ -149,7 +149,7 @@ Os textos estão separados por página e por seção (clique no título do grupo
 
 - **Imagens e título da aba:** logo, foto de fundo do topo da home e o nome que aparece na aba do navegador.
 - **Google e compartilhamento:** o texto e a imagem que aparecem no Google e quando alguém compartilha o link.
-- **Home, Ranking, Mentorias, Tecnova:** os textos de cada página.
+- **Home, Ranking, Mentorias:** os textos de cada página.
 - **Cores da marca:** as cores de todo o site. Mudar uma cor aqui muda o site inteiro.
 - **Interface (menu, botões, mensagens) → Menu:** o texto de cada item do menu e a caixa **Aparece no menu**,
   para esconder um item. Itens que levariam a uma seção vazia somem sozinhos.
@@ -165,12 +165,11 @@ Dicas:
 - **Links precisam começar com `https://`** (ou `mailto:` para e-mail). Se não começarem, o painel mostra o aviso
   "Há links que não vão funcionar no site" e bloqueia a publicação até você corrigir.
 
-### Cadastrar mentores — abas **Mentores** e **Mentores Tecnova**
+### Cadastrar mentores — aba **Mentores**
 
 - **+ Novo mentor**: nome, especialidade, mini-bio, foto, link da agenda (Google Agenda, Calendly...) e **Status da agenda**.
 - **Aberta:** o mentor aparece em destaque, com o botão para agendar.
 - **Em breve / Fechada:** aparece numa seção separada, sem botão.
-- **Mentores Tecnova** são da página separada do programa Tecnova (`/#tecnova`), que não aparece no menu.
 
 ### Cadastrar workshops — aba **Workshops**
 

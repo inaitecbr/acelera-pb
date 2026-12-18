@@ -8,12 +8,11 @@ import ErrorBoundary, { ErroSite } from './components/ErrorBoundary'
 import HomePage from './pages/HomePage'
 import RankingPage from './pages/RankingPage'
 import MentoriasPage from './pages/MentoriasPage'
-import MentoriasTecnovaPage from './pages/MentoriasTecnovaPage'
 
 // Admin carregado só quando alguém abre #admin (não pesa no site público).
 const AdminPage = lazy(() => import('./pages/admin/AdminPage'))
 
-const PAGES = ['home', 'ranking', 'mentorias', 'tecnova', 'admin']
+const PAGES = ['home', 'ranking', 'mentorias', 'admin']
 
 function getInitialPage() {
   const h = window.location.hash.replace('#', '')
@@ -87,10 +86,6 @@ function Site() {
     window.addEventListener('hashchange', onHashChange)
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
-
-  if (page === 'tecnova') {
-    return <ErrorBoundary fallback={<ErroSite />}><MentoriasTecnovaPage /></ErrorBoundary>
-  }
 
   // Cada parte tem seu próprio ErrorBoundary: um erro no menu ou no rodapé não derruba a página,
   // e um erro numa página do site não derruba o painel admin (nem o contrário).

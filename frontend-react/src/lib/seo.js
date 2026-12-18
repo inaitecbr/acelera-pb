@@ -37,7 +37,6 @@ export function metadados(siteBruto, edicaoBruta, repo) {
     programa: edicao.programa,
     n,
     ano: edicao.ano,
-    tecnova: edicao.tecnovaNome || 'Tecnova',
     edicao: String(site.interface.formatoEdicao).replace('{n}', n),
     anoAtual: new Date().getFullYear(),
   }
@@ -49,7 +48,6 @@ export function metadados(siteBruto, edicaoBruta, repo) {
     url,
     favicon: site.imagens?.logo || 'logo.png',
     site: { titulo: t(site.tituloAba || '{programa}'), descricao: t(site.seo.descricao), imagem, url },
-    tecnova: { titulo: t(site.tecnova.seoTitulo), descricao: t(site.tecnova.seoDescricao), imagem, url: url && url + 'tecnova.html' },
   }
 }
 
@@ -70,22 +68,4 @@ export function tagsHead(m, favicon) {
     favicon && `<link rel="icon" href="./${escapar(String(favicon).replace(/^\.?\//, ''))}" />`,
   ]
   return linhas.filter(Boolean).join('\n    ')
-}
-
-/** Página /tecnova.html: só metadados para compartilhamento + redirecionamento para /#tecnova. */
-export function htmlTecnova(meta) {
-  return `<!doctype html>
-<html lang="pt-BR">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    ${tagsHead(meta.tecnova, meta.favicon)}
-    <meta http-equiv="refresh" content="0; url=./#tecnova" />
-    <script>window.location.replace('./#tecnova')</script>
-  </head>
-  <body>
-    <p>Redirecionando… Se nada acontecer, <a href="./#tecnova">clique aqui</a>.</p>
-  </body>
-</html>
-`
 }
