@@ -209,12 +209,15 @@ function Painel({ cfg, showToast, sair }) {
   const [aba, setAba] = useState('startups')
   const [publicando, setPublicando] = useState(false)
   const [carregando, setCarregando] = useState(Boolean(cfg))
+  // Mensagem quando a leitura do GitHub falha: o painel mostra o erro e o botão "Tentar de novo".
+  const [erroCarga, setErroCarga] = useState(null)
 
   const alterado = !igual(dados, publicado)
 
   /** Lê a versão mais recente do GitHub. `substituir`: joga fora o rascunho e usa a versão lida. */
   const carregar = useCallback(async substituir => {
     setCarregando(true)
+    setErroCarga(null)
     try {
       const { dados: remoto, versao } = await lerDados(cfg)
       const atual = completarDados(remoto)
@@ -232,11 +235,11 @@ function Painel({ cfg, showToast, sair }) {
         setConflito('mudou')
       }
     } catch (err) {
-      showToast('Não foi possível ler os dados do GitHub: ' + err.message)
+      setErroCarga(err.message)
     } finally {
       setCarregando(false)
     }
-  }, [cfg, showToast])
+  }, [cfg])
 
   // Busca a versão mais recente no GitHub (o site pode estar no meio de um deploy).
   useEffect(() => { if (cfg) carregar(false) }, [cfg, carregar])
@@ -244,7 +247,8 @@ function Painel({ cfg, showToast, sair }) {
   // Rascunho fica salvo no navegador, junto com a base, até publicar ou descartar.
   // Sem alterações, não há rascunho: a base passa a ser a versão carregada.
   useEffect(() => {
-    if (carregando) return
+    // Sem saber a versão do GitHub, não mexe no rascunho salvo (ele fica como estava).
+    if (carregando || erroCarga) return
     if (!alterado) {
       gravar(CHAVE_RASCUNHO, null)
       setBase(versaoPublicada)
@@ -254,7 +258,7 @@ function Painel({ cfg, showToast, sair }) {
     if (!gravar(CHAVE_RASCUNHO, { base, dados })) {
       showToast('O rascunho ficou grande demais para salvar no navegador. Publique para não perder as alterações.')
     }
-  }, [dados, alterado, base, versaoPublicada, carregando, showToast])
+  }, [dados, alterado, base, versaoPublicada, carregando, erroCarga, showToast])
 
   const alterar = useCallback((nome, valor) => {
     setDados(d => ({ ...d, [nome]: typeof valor === 'function' ? valor(d[nome]) : valor }))
@@ -314,7 +318,7 @@ function Painel({ cfg, showToast, sair }) {
         {alterado && (
           <span className="adm-pub-btns">
             <button className="btn-c" onClick={descartar} disabled={publicando || carregando}>Descartar</button>
-            <button className="btn-s" onClick={onPublicar} disabled={publicando || carregando || !cfg || Boolean(conflito)}
+            <button className="btn-s" onClick={onPublicar} disabled={publicando || carregando || !cfg || Boolean(conflito) || Boolean(erroCarga)}
               title={conflito ? 'Publicação bloqueada: veja o aviso abaixo' : undefined}>
               {publicando ? 'Publicando...' : 'Publicar no site'}
             </button>
@@ -353,7 +357,21 @@ function Painel({ cfg, showToast, sair }) {
           <IntroSecao aba={ABAS.find(t => t.id === aba)} />
           {/* Só deixa editar depois de saber a versão do GitHub: é ela que vira a base do rascunho. */}
           {carregando && <p className="adm-dica">Carregando a versão mais recente do GitHub...</p>}
-          {!carregando && <>
+          {!carregando && erroCarga && (
+            <div className="fc adm-conflito" role="alert">
+              <h4>Não foi possível carregar os dados do GitHub</h4>
+              <p>{erroCarga}</p>
+              <p className="adm-dica">
+                Sem essa leitura o painel não sabe qual é a versão publicada, então a edição fica pausada para não gerar um rascunho
+                que depois não poderia ser publicado. Suas alterações não publicadas continuam guardadas neste navegador.
+              </p>
+              <div className="factions">
+                <button className="btn-s" onClick={() => carregar(false)}>Tentar de novo</button>
+                <button className="btn-c" onClick={sair}>Sair e entrar com outro token</button>
+              </div>
+            </div>
+          )}
+          {!carregando && !erroCarga && <>
             {aba === 'edicao' && <TabEdicao {...props} />}
             {aba === 'regras' && <TabRegras {...props} />}
             {aba === 'textos' && <TabTextos {...props} />}

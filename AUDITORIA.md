@@ -296,3 +296,9 @@ useEffect(() => {
 - Apagar as 136 classes CSS mortas, resolver os seletores duplicados, trocar emojis por SVG, mover os estilos inline do pódio para o CSS, reescrever a trilha de workshops em React (botão acessível, sem `window.toggleWs`), `title` nos nomes cortados, `toLocaleString('pt-BR')` nos pontos e singular/plural.
 - Uma família de fonte, hospedada junto com o site.
 - Na raiz: apagar `package.json`, `package-lock.json`, `playwright.config.js` e `tests/` (exemplo padrão), e tirar `backup-supabase/` da pasta do projeto.
+
+---
+
+## Melhorias futuras
+
+- **Conflito de publicação: mostrar o que mudou.** Quando o painel bloqueia uma publicação porque alguém publicou antes, hoje ele pede para baixar o backup e refazer as alterações. Seria mais prático listar, na própria tela do aviso, o que a pessoa mudou no rascunho em relação à versão em que ele começou (ex.: "Startup X: Aulas 10 → 12", "Rodapé → Crédito"). Isso exige guardar uma cópia da base junto com o rascunho (hoje só o SHA é guardado) e uma função que compare os dois objetos campo a campo.

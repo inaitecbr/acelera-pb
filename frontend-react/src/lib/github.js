@@ -9,18 +9,24 @@ const caminhoDados = nome => `${GITHUB.pasta}/src/data/${nome}.json`
 const caminhoPublico = rel => `${GITHUB.pasta}/public/${rel}`
 
 async function gh(cfg, rota, opcoes = {}) {
-  const r = await fetch(`${API}/repos/${cfg.repo}${rota}`, {
-    // Sem cache do navegador: a checagem de conflito precisa da versão de agora, não de 1 minuto atrás.
-    cache: 'no-store',
-    ...opcoes,
-    headers: {
-      Accept: 'application/vnd.github+json',
-      Authorization: `Bearer ${cfg.token}`,
-      'X-GitHub-Api-Version': '2022-11-28',
-      ...(opcoes.body ? { 'Content-Type': 'application/json' } : {}),
-      ...opcoes.headers,
-    },
-  })
+  let r
+  try {
+    r = await fetch(`${API}/repos/${cfg.repo}${rota}`, {
+      // Sem cache do navegador: a checagem de conflito precisa da versão de agora, não de 1 minuto atrás.
+      cache: 'no-store',
+      ...opcoes,
+      headers: {
+        Accept: 'application/vnd.github+json',
+        Authorization: `Bearer ${cfg.token}`,
+        'X-GitHub-Api-Version': '2022-11-28',
+        ...(opcoes.body ? { 'Content-Type': 'application/json' } : {}),
+        ...opcoes.headers,
+      },
+    })
+  } catch {
+    // fetch só falha assim quando não chega ao GitHub (sem internet, rede bloqueada, GitHub fora do ar).
+    throw new Error('Não foi possível falar com o GitHub. Confira a conexão com a internet e tente de novo.')
+  }
   if (!r.ok) {
     let msg = `GitHub respondeu ${r.status}`
     try { msg += ': ' + (await r.json()).message } catch { /* sem corpo */ }
