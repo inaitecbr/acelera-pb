@@ -35,7 +35,8 @@ function MentorForm({ inicial, onSalvar, onCancelar, showToast }) {
         <Selecao label="Status da agenda" valor={m.status} onChange={set('status')} opcoes={STATUS_MENTOR}
           dica="Agenda aberta: aparece em destaque com botão de agendar. Em breve / Fechada: aparece numa seção separada, sem botão." />
       </div>
-      <Campo label="Bio curta" tipo="textarea" valor={m.bio} onChange={set('bio')} dica="Duas ou três frases sobre a experiência do mentor. Aparece no card." />
+      <Campo label="Bio curta" tipo="textarea" valor={m.bio} onChange={set('bio')} limite={220}
+        dica="Duas ou três frases sobre a experiência do mentor. Aparece no card; textos maiores aparecem cortados, com o botão “ver mais”." />
       <FotoInput valor={m.photoUrl} onChange={set('photoUrl')} showToast={showToast} dica="Foto de rosto; você ajusta o recorte redondo. Sem foto, aparecem as iniciais." />
       <div className="factions">
         <button className="btn-s" type="submit">Salvar</button>

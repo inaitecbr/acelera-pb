@@ -1,5 +1,6 @@
 import { getInitials } from '../lib/utils'
 import { img, useDados } from '../lib/dados'
+import TextoRecolhivel from './TextoRecolhivel'
 
 // Opções do admin (o texto que aparece no site vem de site.interface.mentores.status).
 export const STATUS_MENTOR = [
@@ -31,7 +32,7 @@ export default function MentorCard({ m, vitrine = false }) {
         </div>
       </div>
 
-      {m.bio && <p className="ment-bio">{m.bio}</p>}
+      {m.bio && <TextoRecolhivel className="ment-bio" linhas={4}>{m.bio}</TextoRecolhivel>}
 
       {!vitrine && m.status === 'aberta' && m.calendarUrl && (
         <a

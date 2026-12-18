@@ -127,6 +127,8 @@ function PodCard({ startup, rank }) {
         </div>
 
         <div
+          className="rk3d-pod-nome"
+          title={nomeStartup(startup)}
           style={{
             fontSize: sc(17 + (rank === 1 ? 4 : 0)),
             fontWeight: 900,

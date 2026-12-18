@@ -184,7 +184,7 @@ nav.nav-scrolled{
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
 .hero-status{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--gold);border:1px solid color-mix(in srgb, var(--gold) 30%, transparent);border-radius:99px;padding:6px 16px;margin-bottom:1.75rem;position:relative;z-index:5;backdrop-filter:blur(8px);background:color-mix(in srgb, var(--gold) 8%, transparent)}
 .hero-status-ico{font-size:14px;line-height:1}
-.hero h1{font-family:var(--head);font-size:clamp(52px,8vw,100px);font-weight:800;line-height:1.0;letter-spacing:-.03em;position:relative;z-index:5;margin-bottom:1.5rem}
+.hero h1{font-family:var(--head);font-size:clamp(44px,6.5vw,80px);font-weight:800;line-height:1.0;letter-spacing:-.03em;position:relative;z-index:5;margin-bottom:1.5rem}
 .hero h1 .hi{color:var(--orange);font-style:italic;font-weight:600}
 .hero-sub{font-size:clamp(14px,1.8vw,18px);color:rgba(255,255,255,0.55);max-width:520px;font-weight:400;position:relative;z-index:5;margin-bottom:2.5rem;line-height:1.55}
 .hero-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;position:relative;z-index:5}
@@ -1789,3 +1789,47 @@ body{font-size:max(14px, 1rem)}
 .erro-site p{color:rgba(255,255,255,.7);line-height:1.6;margin-bottom:1.5rem}
 .erro-site .erro-detalhe{font-size:12px;color:rgba(255,255,255,.45);font-family:monospace}
 .vazio-msg{color:rgba(255,255,255,.55);font-size:14px;line-height:1.6}
+
+/* ── Textos longos: cortar com elegância ─────────────────────────────
+   Nomes e textos vindos do admin podem ter qualquer tamanho. Aqui eles
+   são limitados a algumas linhas; o texto completo continua acessível
+   (atributo title, botão "Ver mais" ou detalhamento do ranking). */
+.txt-recolhivel{
+  display:-webkit-box;-webkit-box-orient:vertical;
+  -webkit-line-clamp:var(--linhas,4);line-clamp:var(--linhas,4);
+  overflow:hidden;overflow-wrap:anywhere;
+}
+.txt-recolhivel.aberto{display:block;-webkit-line-clamp:unset;line-clamp:none;overflow:visible}
+.txt-mais{
+  align-self:flex-start;margin-top:.35rem;padding:2px 0;background:none;border:0;cursor:pointer;
+  font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--orange);
+  text-decoration:underline;text-underline-offset:3px;
+}
+.txt-mais:hover{color:var(--orange-lt)}
+.pill-card .txt-mais{position:relative;z-index:2}
+.ment-card .txt-mais{margin-top:-.65rem}
+
+.ment-nome,.pill-t{overflow-wrap:anywhere}
+.hero h1{overflow-wrap:break-word}
+
+/* Cronograma: sombra + seta do lado que ainda tem etapas fora da tela */
+.trilho{position:relative;margin-top:3.5rem}
+.trilho > .crono-h-track{margin-top:0}
+.trilho::before,.trilho::after{
+  content:'';position:absolute;top:0;bottom:0;width:56px;z-index:3;pointer-events:none;
+  opacity:0;transition:opacity .2s;
+}
+.trilho::before{left:0;background:linear-gradient(90deg,color-mix(in srgb, var(--bg) 96%, white),transparent)}
+.trilho::after{right:0;background:linear-gradient(270deg,color-mix(in srgb, var(--bg) 96%, white),transparent)}
+.trilho.tem-esq::before,.trilho.tem-dir::after{opacity:1}
+.trilho-seta{
+  position:absolute;top:1px;z-index:4;width:34px;height:34px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  font-size:22px;line-height:1;color:#fff;
+  background:color-mix(in srgb, var(--bg-deep) 85%, transparent);
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:0 4px 14px rgba(0,0,0,.35);
+}
+.trilho-seta:hover{border-color:var(--orange);color:var(--orange)}
+.trilho-seta--esq{left:2px}
+.trilho-seta--dir{right:2px}

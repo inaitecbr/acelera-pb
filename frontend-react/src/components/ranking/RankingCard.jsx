@@ -37,8 +37,8 @@ export default function RankingCard({ startup, index, accentColor, abertoInicial
         </div>
 
         <div className="rk3d-info">
-          <div className="rk3d-name">{nome}</div>
-          <div className="rk3d-area">{startup.area}</div>
+          <div className="rk3d-name" title={nome}>{nome}</div>
+          {startup.area && <div className="rk3d-area" title={startup.area}>{startup.area}</div>}
         </div>
 
         <div className="rk3d-track" aria-hidden="true">
@@ -64,6 +64,7 @@ export default function RankingCard({ startup, index, accentColor, abertoInicial
       <div className="rk3d-detail">
         <div className="rk3d-detail-inner">
           <div className="rk3d-detail-box">
+            <p className="rk3d-detail-nome">{nome}{startup.area && <span> · {startup.area}</span>}</p>
             <div className="rk3d-detail-head">
               <span>{t(ui.ranking.detalhamento)}</span>
               <span>= {pontos(pts)} {t(ui.ranking.pts)}</span>

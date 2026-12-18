@@ -2,6 +2,8 @@ import { useEffect, useRef, useMemo } from 'react'
 import { useDados, diasAte, img, nomeEstagio } from '../lib/dados'
 import WorkshopsSection from '../components/WorkshopsSection'
 import Rico from '../components/Rico'
+import TextoRecolhivel from '../components/TextoRecolhivel'
+import TrilhoRolavel from '../components/TrilhoRolavel'
 import { ALVO_RANKING } from './RankingPage'
 
 export default function HomePage({ navigate }) {
@@ -124,7 +126,7 @@ export default function HomePage({ navigate }) {
               <div className="pill-card" key={i}>
                 <div className="pill-ico">{p.icone}</div>
                 <div className="pill-t">{t(p.titulo)}</div>
-                <div className="pill-d"><Rico texto={t(p.texto)} /></div>
+                <TextoRecolhivel as="div" className="pill-d" linhas={5}><Rico texto={t(p.texto)} /></TextoRecolhivel>
               </div>
             ))}
           </div>
@@ -136,7 +138,7 @@ export default function HomePage({ navigate }) {
         <div className="si">
           <div className="sec-tag" aria-hidden="true">{t(site.cronograma.tag)}</div>
           <h2 className="sec-h" id="crono-heading">{t(site.cronograma.titulo1)} <em>{t(site.cronograma.titulo2)}</em></h2>
-          <div className="crono-h-track">
+          <TrilhoRolavel className="crono-h-track">
             <ol className="crono-h-inner" id="cronoInner" aria-label="Etapas do programa">
               {EDICAO.cronograma.map((etapa, i, todas) => {
                 const step = {
@@ -157,7 +159,7 @@ export default function HomePage({ navigate }) {
                 )
               })}
             </ol>
-          </div>
+          </TrilhoRolavel>
         </div>
       </section>}
 

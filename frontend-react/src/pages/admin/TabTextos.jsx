@@ -75,6 +75,10 @@ const DESCRICOES = {
   'interface.numeros.pontos': 'Legenda do 3º número: soma dos pontos de todas as startups.',
   'interface.botoes.verRanking': 'Botão do topo da home, edição em andamento.',
   'interface.botoes.verRankingFinal': 'Botão do topo da home, edição concluída.',
+  'interface.botoes.verMais': 'Aparece embaixo de textos longos (bio do mentor, cartões do “Sobre”) quando eles são cortados.',
+  'interface.botoes.verMenos': 'Fecha o texto aberto pelo “ver mais”.',
+  'interface.cronograma.anteriores': 'Lido por leitores de tela na seta que volta o cronograma (só aparece quando as etapas não cabem na tela).',
+  'interface.cronograma.proximas': 'Lido por leitores de tela na seta que avança o cronograma.',
   'interface.botoes.sobre': 'Segundo botão do topo da home (rola até “Como funciona”).',
   'interface.ranking.titulo': 'Primeira palavra do título da página Ranking.',
   'interface.ranking.atualizadoEm': 'Selo no topo do ranking. {data} vira a data.',
@@ -169,9 +173,9 @@ function ListaEditavel({ itens, campos, novo, onChange, rotuloNovo }) {
       {itens.map((item, i) => (
         <div className="adm-item" key={i}>
           <div className="adm-item-campos">
-            {campos.map(([k, label, tipo, dica, validar]) => (
+            {campos.map(([k, label, tipo, dica, validar, limite]) => (
               <Campo key={k} label={label} tipo={tipo || 'text'} dica={dica} valor={item[k]} onChange={v => set(i, k, v)}
-                erro={validar?.(item[k])} />
+                erro={validar?.(item[k])} limite={limite} />
             ))}
           </div>
           <span className="adm-etapa-btns">
@@ -196,6 +200,8 @@ export default function TabTextos({ dados, alterar, showToast }) {
     <Campo label={label} valor={site[secao]?.[campo]} onChange={set(secao, campo)} dica={DESCRICOES[`${secao}.${campo}`]} {...extra} />
   )
   const area = { tipo: 'textarea' }
+  // O título do topo é uma linha só na tela: o limite vale para as duas partes somadas.
+  const tamanhoTitulo = `${site.hero?.titulo1 ?? ''} ${site.hero?.titulo2 ?? ''}`.trim().length
   // Campo ligado a um caminho dentro de site, ex.: 'interface.botoes.verRanking'
   const setCaminho = caminho => valor => alterar('site', s => gravarEm(s, caminho.split('.'), valor))
   const CI = (caminho, label, extra = {}) => (
@@ -245,8 +251,8 @@ export default function TabTextos({ dados, alterar, showToast }) {
 
       <Grupo titulo="Home — topo" descricao="A primeira tela da home: título grande, frase de apresentação e os números em destaque.">
         <div className="frow f2">
-          {C('hero', 'titulo1', 'Título (parte branca)')}
-          {C('hero', 'titulo2', 'Título (parte colorida)')}
+          {C('hero', 'titulo1', 'Título (parte branca)', { limite: 24, usados: tamanhoTitulo })}
+          {C('hero', 'titulo2', 'Título (parte colorida)', { limite: 24, usados: tamanhoTitulo })}
         </div>
         {C('hero', 'subAndamento', 'Subtítulo — edição em andamento', area)}
         {C('hero', 'subConcluida', 'Subtítulo — edição concluída', area)}
@@ -264,7 +270,7 @@ export default function TabTextos({ dados, alterar, showToast }) {
         <small className="adm-desc">Os quadros de destaque abaixo do texto. Adicione, remova ou reordene.</small>
         <ListaEditavel
           itens={site.sobre.pilares}
-          campos={[['icone', 'Ícone (emoji)', null, 'Um emoji, ex.: 🏆'], ['titulo', 'Título', null, 'Título do cartão'], ['texto', 'Texto', 'textarea', 'Explicação curta']]}
+          campos={[['icone', 'Ícone (emoji)', null, 'Um emoji, ex.: 🏆'], ['titulo', 'Título', null, 'Título do cartão', null, 28], ['texto', 'Texto', 'textarea', 'Explicação curta. Textos maiores aparecem cortados, com o botão “ver mais”.', null, 140]]}
           novo={{ icone: '✨', titulo: '', texto: '' }}
           rotuloNovo="+ Cartão"
           onChange={v => set('sobre', 'pilares')(v)}
@@ -395,6 +401,14 @@ export default function TabTextos({ dados, alterar, showToast }) {
           {CI('interface.botoes.verRankingFinal', 'Botão do ranking — concluída')}
         </div>
         {CI('interface.botoes.sobre', 'Botão “Sobre”')}
+        <div className="frow f2">
+          {CI('interface.botoes.verMais', 'Botão “ver mais”')}
+          {CI('interface.botoes.verMenos', 'Botão “ver menos”')}
+        </div>
+        <div className="frow f2">
+          {CI('interface.cronograma.anteriores', 'Cronograma: seta para a esquerda')}
+          {CI('interface.cronograma.proximas', 'Cronograma: seta para a direita')}
+        </div>
 
         <span className="fl">Situação das etapas do cronograma</span>
         <small className="adm-desc">Lidas por leitores de tela em cada etapa da linha do tempo.</small>

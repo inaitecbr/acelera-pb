@@ -159,7 +159,9 @@
     "botoes": {
       "verRanking": "Ver ranking",
       "verRankingFinal": "Ver ranking final",
-      "sobre": "Como funciona"
+      "sobre": "Como funciona",
+      "verMais": "Ver mais",
+      "verMenos": "Ver menos"
     },
     "statusEtapa": {
       "concluido": "Concluído",
@@ -247,6 +249,10 @@
       "edicao": "{edicao} · {ano}",
       "ariaLinkedin": "LinkedIn",
       "ariaInstagram": "Instagram"
+    },
+    "cronograma": {
+      "anteriores": "Ver etapas anteriores",
+      "proximas": "Ver próximas etapas"
     }
   },
   "tema": {

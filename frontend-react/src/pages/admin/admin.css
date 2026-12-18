@@ -131,4 +131,6 @@
 .adm-cor-linha .fc-inp { font-family: ui-monospace, monospace; }
 .fc-inp--erro { border-color: rgba(248,113,113,.7) !important; }
 .adm-erro { display: block; color: #F87171; font-size: 12px; margin-top: 4px; line-height: 1.4; }
+.adm-limite { display: block; color: rgba(255,255,255,.45); font-size: 11px; margin-top: 4px; line-height: 1.4; }
+.adm-limite--passou { color: var(--gold); }
 .adm-conflito ul { margin: .5rem 0 0 1.25rem; line-height: 1.7; }

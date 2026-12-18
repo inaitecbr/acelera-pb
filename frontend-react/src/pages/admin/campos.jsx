@@ -10,10 +10,15 @@ function Descricao({ id, texto }) {
 /**
  * Campo com rótulo e descrição. `tipo="textarea"` vira caixa de texto grande.
  * `erro`: mensagem em vermelho abaixo do campo (ex.: link inválido).
+ * `limite`: tamanho sugerido em caracteres. Mostra um contador; passar do limite
+ * não impede de publicar, só avisa que o texto pode ser cortado ou desalinhar o layout.
+ * `usados`: quando o limite vale para mais de um campo juntos (ex.: as duas partes do título).
  */
-export function Campo({ label, valor, onChange, tipo = 'text', dica, erro, ...resto }) {
+export function Campo({ label, valor, onChange, tipo = 'text', dica, erro, limite, usados, ...resto }) {
   const id = useId()
-  const descritores = [dica && `${id}-d`, erro && `${id}-e`].filter(Boolean).join(' ')
+  const qtd = usados ?? String(valor ?? '').length
+  const passou = limite && qtd > limite
+  const descritores = [dica && `${id}-d`, erro && `${id}-e`, limite && `${id}-l`].filter(Boolean).join(' ')
   const props = {
     id, className: `fc-inp${erro ? ' fc-inp--erro' : ''}`, value: valor ?? '',
     'aria-describedby': descritores || undefined,
@@ -29,6 +34,12 @@ export function Campo({ label, valor, onChange, tipo = 'text', dica, erro, ...re
         ? <textarea rows={3} style={{ resize: 'vertical' }} {...props} />
         : <input type={tipo} {...props} />}
       {erro && <small className="adm-erro" id={`${id}-e`} role="alert">{erro}</small>}
+      {limite && (
+        <small className={`adm-limite${passou ? ' adm-limite--passou' : ''}`} id={`${id}-l`}>
+          {qtd} de {limite} caracteres sugeridos{usados !== undefined && ' (somando as duas partes)'}
+          {passou && ' — textos maiores podem ser cortados ou desalinhar o layout'}
+        </small>
+      )}
     </div>
   )
 }
