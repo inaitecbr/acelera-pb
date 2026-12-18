@@ -10,6 +10,7 @@ import TabImportar from './TabImportar'
 import TabMentores from './TabMentores'
 import TabWorkshops from './TabWorkshops'
 import TabBackup from './TabBackup'
+import ErrorBoundary from '../../components/ErrorBoundary'
 import './admin.css'
 
 const CHAVE_LOGIN = 'apb-admin-login'
@@ -371,7 +372,16 @@ function Painel({ cfg, showToast, sair }) {
               </div>
             </div>
           )}
-          {!carregando && !erroCarga && <>
+          {!carregando && !erroCarga && (
+            // Erro dentro de uma aba fica só nela: o topo (Publicar, Descartar) e as outras abas continuam funcionando.
+            <ErrorBoundary key={aba} fallback={({ erro, tentarDeNovo }) => (
+              <div className="fc adm-conflito" role="alert">
+                <h4>Esta seção encontrou um erro</h4>
+                <p>As outras seções e o botão Publicar continuam funcionando, e as alterações não publicadas seguem salvas neste navegador.</p>
+                <p className="adm-dica">Detalhe técnico: {String(erro?.message || erro)}</p>
+                <div className="factions"><button className="btn-c" onClick={tentarDeNovo}>Tentar de novo</button></div>
+              </div>
+            )}>
             {aba === 'edicao' && <TabEdicao {...props} />}
             {aba === 'regras' && <TabRegras {...props} />}
             {aba === 'textos' && <TabTextos {...props} />}
@@ -381,7 +391,8 @@ function Painel({ cfg, showToast, sair }) {
             {aba === 'tecnova' && <TabMentores {...props} programa="tecnova" />}
             {aba === 'workshops' && <TabWorkshops {...props} />}
             {aba === 'backup' && <TabBackup {...props} setDados={setDados} />}
-          </>}
+            </ErrorBoundary>
+          )}
         </div>
       </div>
     </div>

@@ -7,7 +7,7 @@ import siteJson from '../data/site.json'
 import startupsJson from '../data/startups.json'
 import mentoresJson from '../data/mentores.json'
 import workshopsJson from '../data/workshops.json'
-import { completarDados, ordenarStartups } from './pontuacao'
+import { completarDados, ordenarStartups, NIVEIS_PADRAO } from './pontuacao'
 
 /** Onde o admin guarda o rascunho no navegador (lido também pela pré-visualização). */
 export const CHAVE_RASCUNHO = 'acelera-admin:rascunho'
@@ -38,7 +38,7 @@ export const DADOS_PUBLICADOS = {
 // ── Pontuação (regras configuráveis: ver lib/pontuacao.js) ───────────────────
 export {
   calcularPontos, detalhamento, ordenarStartups, completarDados, valorDe,
-  TIPOS_CRITERIO, CATEGORIAS_PADRAO, CRITERIOS_PADRAO, ESTAGIOS_PADRAO,
+  TIPOS_CRITERIO, CATEGORIAS_PADRAO, CRITERIOS_PADRAO, ESTAGIOS_PADRAO, NIVEIS_PADRAO,
 } from './pontuacao'
 
 /** Nome do estágio N (1, 2, 3...) da edição. */
@@ -46,10 +46,6 @@ export const nomeEstagio = (edicao, n) => edicao.estagios?.[n - 1] || `Estágio 
 
 // ── Níveis ───────────────────────────────────────────────────────────────────
 
-export const NIVEIS_PADRAO = [
-  { nome: 'Explorador', min: 0 }, { nome: 'Construtor', min: 50 }, { nome: 'Acelerador', min: 150 },
-  { nome: 'Destaque', min: 300 }, { nome: 'Elite', min: 500 },
-]
 // Estilo de cada nível pela posição (1º, 2º, 3º...). Do 4º em diante usa o dourado.
 const NIVEL_CLASSE = ['lv-exp', 'lv-con', 'lv-des', 'lv-eli']
 const NIVEL_COR = ['#B0C8CC', '#00C08B', '#FA8400', '#F5C842']
@@ -114,7 +110,7 @@ export const MARCADORES = [
 export function derivar(bruto) {
   const raw = completarDados(bruto)
   const edicao = raw.edicao
-  const site = raw.site || siteJson
+  const site = raw.site // já mesclado com src/padroes/site.json em completarDados
   const niveis = edicao.niveis?.length ? edicao.niveis : NIVEIS_PADRAO
   const workshops = ordenarWorkshops(raw.workshops)
   const valores = {

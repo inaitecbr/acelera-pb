@@ -4,6 +4,7 @@ import Nav from './components/Nav'
 import Footer from './components/Footer'
 import Toast, { useToast } from './components/Toast'
 import AccessibilityPanel from './components/AccessibilityPanel'
+import ErrorBoundary, { ErroSite } from './components/ErrorBoundary'
 import HomePage from './pages/HomePage'
 import RankingPage from './pages/RankingPage'
 import MentoriasPage from './pages/MentoriasPage'
@@ -77,26 +78,46 @@ function Site() {
   }, [])
 
   if (page === 'tecnova') {
-    return <MentoriasTecnovaPage />
+    return <ErrorBoundary fallback={<ErroSite />}><MentoriasTecnovaPage /></ErrorBoundary>
   }
 
+  // Cada parte tem seu próprio ErrorBoundary: um erro no menu ou no rodapé não derruba a página,
+  // e um erro numa página do site não derruba o painel admin (nem o contrário).
+  // `key={page}` limpa o erro quando a pessoa muda de página.
   return (
     <>
       <a href="#main-content" className="skip-link">Ir para o conteúdo principal</a>
-      <Nav page={page} navigate={navigate} />
+      <ErrorBoundary><Nav page={page} navigate={navigate} /></ErrorBoundary>
       <main id="main-content" tabIndex={-1}>
-        {page === 'home'      && <HomePage navigate={navigate} />}
-        {page === 'ranking'   && <RankingPage />}
-        {page === 'mentorias' && <MentoriasPage />}
-        {page === 'admin'     && (
-          <Suspense fallback={<div className="empty" style={{ padding: '8rem 1rem', textAlign: 'center' }}>Carregando painel...</div>}>
-            <AdminPage showToast={showToast} />
-          </Suspense>
+        {page === 'admin' ? (
+          <ErrorBoundary key="admin" fallback={({ erro }) => <ErroAdmin erro={erro} />}>
+            <Suspense fallback={<div className="empty" style={{ padding: '8rem 1rem', textAlign: 'center' }}>Carregando painel...</div>}>
+              <AdminPage showToast={showToast} />
+            </Suspense>
+          </ErrorBoundary>
+        ) : (
+          <ErrorBoundary key={page} fallback={<ErroSite />}>
+            {page === 'home'      && <HomePage navigate={navigate} />}
+            {page === 'ranking'   && <RankingPage />}
+            {page === 'mentorias' && <MentoriasPage />}
+          </ErrorBoundary>
         )}
       </main>
-      <Footer navigate={navigate} />
-      <AccessibilityPanel />
+      <ErrorBoundary><Footer navigate={navigate} /></ErrorBoundary>
+      <ErrorBoundary><AccessibilityPanel /></ErrorBoundary>
       <Toast msg={msg} visible={visible} />
     </>
+  )
+}
+
+/** Erro no painel fora de uma aba (ex.: ao carregar o painel). O rascunho continua salvo no navegador. */
+function ErroAdmin({ erro }) {
+  return (
+    <div className="erro-site" role="alert">
+      <h2>O painel encontrou um erro</h2>
+      <p>As alterações não publicadas continuam salvas neste navegador. Recarregue a página para tentar de novo.</p>
+      <p className="erro-detalhe">{String(erro?.message || erro)}</p>
+      <button className="btn-p" onClick={() => window.location.reload()}>Recarregar o painel</button>
+    </div>
   )
 }

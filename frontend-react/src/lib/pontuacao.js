@@ -8,7 +8,10 @@
 // edicao.estagios:   nomes dos estágios das startups (posição 1, 2, 3...)
 // startup.valores:   { [idDoCriterio]: número | true/false }   +   startup.ajuste (bônus/desconto)
 //
-// Este arquivo não depende de React nem do Vite.
+// Este arquivo não depende de React.
+import EDICAO_PADRAO from '../padroes/edicao.json'
+import SITE_PADRAO from '../padroes/site.json'
+import { mesclar } from './mesclar'
 
 export const TIPOS_CRITERIO = [
   { value: 'quantidade', label: 'Quantidade' },
@@ -17,24 +20,11 @@ export const TIPOS_CRITERIO = [
 
 export const COR_AJUSTES = '#F5C842'
 
-export const CATEGORIAS_PADRAO = [
-  { id: 'engajamento', nome: 'Engajamento', cor: '#60C4D8' },
-  { id: 'desenvolvimento', nome: 'Desenvolvimento', cor: '#00C08B' },
-  { id: 'tracao', nome: 'Tração', cor: '#FA8400' },
-]
-
-export const CRITERIOS_PADRAO = [
-  { id: 'aula', nome: 'Aulas assistidas', tipo: 'quantidade', pontos: 10, categoria: 'engajamento', colunaPlanilha: 'Aulas' },
-  { id: 'mentoria', nome: 'Horas de mentoria', tipo: 'quantidade', pontos: 5, categoria: 'engajamento', colunaPlanilha: 'Mentoria' },
-  { id: 'falta', nome: 'Faltas em mentoria', tipo: 'quantidade', pontos: -5, categoria: 'engajamento', colunaPlanilha: 'Faltas mentoria' },
-  { id: 'canvas', nome: 'Canvas feito', tipo: 'sim_nao', pontos: 15, categoria: 'desenvolvimento', colunaPlanilha: 'Canvas' },
-  { id: 'entrevistas', nome: 'Entrevistas realizadas', tipo: 'sim_nao', pontos: 15, categoria: 'desenvolvimento', colunaPlanilha: 'Entrevistas' },
-  { id: 'mvp', nome: 'MVP funcional', tipo: 'sim_nao', pontos: 30, categoria: 'desenvolvimento', colunaPlanilha: 'MVP' },
-  { id: 'testando', nome: 'Pessoas testando', tipo: 'sim_nao', pontos: 30, categoria: 'tracao', colunaPlanilha: 'Pessoas testando' },
-  { id: 'pagantes', nome: 'Clientes pagantes', tipo: 'sim_nao', pontos: 40, categoria: 'tracao', colunaPlanilha: 'Clientes pagantes' },
-]
-
-export const ESTAGIOS_PADRAO = ['Ideação', 'Operação', 'Tração', 'Escala']
+// Padrões: fonte única em src/padroes/edicao.json (usados só quando a edição publicada não tem a lista).
+export const CATEGORIAS_PADRAO = EDICAO_PADRAO.categorias
+export const CRITERIOS_PADRAO = EDICAO_PADRAO.criterios
+export const ESTAGIOS_PADRAO = EDICAO_PADRAO.estagios
+export const NIVEIS_PADRAO = EDICAO_PADRAO.niveis
 
 /** Valor numérico de uma ação para uma startup (sim/não vira 1/0). */
 export function valorDe(startup, criterio) {
@@ -65,21 +55,46 @@ export function detalhamento(startup, edicao) {
   return grupos
 }
 
-/** Startups com `pts` calculado, da maior para a menor pontuação. */
+/** Startups com `pts` calculado, da maior para a menor pontuação (empate: ordem alfabética). */
 export function ordenarStartups(startups, edicao) {
   return startups
     .map(s => ({ ...s, pts: calcularPontos(s, edicao).total }))
-    .sort((a, b) => b.pts - a.pts || a.name.localeCompare(b.name))
+    .sort((a, b) => b.pts - a.pts || String(a.name ?? '').localeCompare(String(b.name ?? '')))
 }
 
 // ── Padrões ──────────────────────────────────────────────────────────────────
 
-/** Garante que as regras existam (ex.: arquivo editado à mão sem alguma lista). Não altera o original. */
+const lista = v => (Array.isArray(v) ? v : [])
+const objeto = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {})
+
+/** Startup com os campos no formato esperado (ex.: JSON editado à mão, backup antigo). */
+function completarStartup(s) {
+  const st = objeto(s)
+  return {
+    ...st,
+    name: typeof st.name === 'string' ? st.name : String(st.name ?? ''),
+    area: typeof st.area === 'string' ? st.area : '',
+    stage: Math.max(1, Math.round(Number(st.stage)) || 1),
+    valores: objeto(st.valores),
+    ajuste: Number(st.ajuste) || 0,
+  }
+}
+
+/**
+ * Garante que os dados tenham tudo o que as páginas usam (ex.: arquivo editado à mão sem alguma lista,
+ * ou chave nova adicionada ao código). Não altera o original. Os padrões vêm de src/padroes/.
+ */
 export function completarDados(raw) {
-  if (!raw?.edicao) return raw
-  const edicao = { ...raw.edicao }
-  if (!edicao.criterios) edicao.criterios = CRITERIOS_PADRAO
-  if (!edicao.categorias?.length) edicao.categorias = CATEGORIAS_PADRAO
-  if (!edicao.estagios?.length) edicao.estagios = ESTAGIOS_PADRAO
-  return { ...raw, edicao, startups: (raw.startups || []).map(s => ({ valores: {}, ajuste: 0, ...s })) }
+  const r = objeto(raw)
+  const edicao = mesclar(EDICAO_PADRAO, objeto(r.edicao))
+  if (!edicao.categorias.length) edicao.categorias = CATEGORIAS_PADRAO
+  if (!edicao.estagios.length) edicao.estagios = ESTAGIOS_PADRAO
+  return {
+    ...r,
+    edicao,
+    site: mesclar(SITE_PADRAO, objeto(r.site)),
+    startups: lista(r.startups).map(completarStartup),
+    mentores: lista(r.mentores).filter(m => m && typeof m === 'object'),
+    workshops: lista(r.workshops).filter(w => w && typeof w === 'object'),
+  }
 }
