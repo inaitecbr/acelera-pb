@@ -4,6 +4,7 @@ import WorkshopsSection from '../components/WorkshopsSection'
 import Rico from '../components/Rico'
 import TextoRecolhivel from '../components/TextoRecolhivel'
 import TrilhoRolavel from '../components/TrilhoRolavel'
+import Icone, { IconeCartao } from '../components/Icone'
 import { ALVO_RANKING } from './RankingPage'
 
 export default function HomePage({ navigate }) {
@@ -124,7 +125,7 @@ export default function HomePage({ navigate }) {
           <div className="pillars">
             {site.sobre.pilares.map((p, i) => (
               <div className="pill-card" key={i}>
-                <div className="pill-ico">{p.icone}</div>
+                <div className="pill-ico"><IconeCartao valor={p.icone} /></div>
                 <div className="pill-t">{t(p.titulo)}</div>
                 <TextoRecolhivel as="div" className="pill-d" linhas={5}><Rico texto={t(p.texto)} /></TextoRecolhivel>
               </div>
@@ -149,7 +150,9 @@ export default function HomePage({ navigate }) {
                 return (
                   <li key={i} className={`crono-h-item${step.done ? ' done' : ''}${step.active ? ' active' : ''}${step.finish ? ' finish' : ''}`}
                     aria-label={`${step.title}${step.sub ? ` — ${step.sub}` : ''}${step.date ? ` — ${step.date}` : ''}: ${state}`}>
-                    <div className="crono-h-dot" aria-hidden="true" />
+                    <div className="crono-h-dot" aria-hidden="true">
+                      {step.finish ? <Icone nome="bandeira" className="crono-h-ico" /> : step.done && <Icone nome="check" className="crono-h-ico" espessura={3.5} />}
+                    </div>
                     <div className="crono-h-body">
                       <div className="crono-h-title">{step.title}</div>
                       {step.sub  && <div className="crono-h-sub">{step.sub}</div>}
@@ -194,7 +197,7 @@ export default function HomePage({ navigate }) {
         </div>
       </section>
 
-      {/* ── WORKSHOPS (HTML original preservado) ── */}
+      {/* ── WORKSHOPS ── */}
       <WorkshopsSection />
 
       {/* ── CTA MENTORIAS ── */}

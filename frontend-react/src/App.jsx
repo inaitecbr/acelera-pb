@@ -102,7 +102,7 @@ function Site() {
       <main id="main-content" tabIndex={-1}>
         {page === 'admin' ? (
           <ErrorBoundary key="admin" fallback={({ erro }) => <ErroAdmin erro={erro} />}>
-            <Suspense fallback={<div className="empty" style={{ padding: '8rem 1rem', textAlign: 'center' }}>Carregando painel...</div>}>
+            <Suspense fallback={<div className="empty empty--pagina">Carregando painel...</div>}>
               <AdminPage showToast={showToast} />
             </Suspense>
           </ErrorBoundary>

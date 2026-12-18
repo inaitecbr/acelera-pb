@@ -6,12 +6,22 @@ Site do programa de aceleração do INAITEC: ranking das startups, cronograma, t
 - **Site:** https://inaitecbr.github.io/acelera-pb/
 - **Admin:** https://inaitecbr.github.io/acelera-pb/#admin
 
-**Tudo o que aparece no site é editável pelo admin**: textos, imagens, logo, links, edição, pontuação, níveis,
-startups, mentores e workshops. Não é preciso mexer em código nem instalar nada.
+**O conteúdo do site é editado pelo painel admin**, sem mexer em código:
+
+- textos de todas as páginas, incluindo menu, botões e mensagens de "ainda não há…";
+- logo (que também vira o ícone da aba), foto de fundo do topo, cores da marca;
+- descrição e imagem que aparecem no Google e quando o link é compartilhado;
+- links e redes sociais do rodapé;
+- edição, cronograma, Demo Day, regras de pontuação, startups, mentores e workshops.
+
+**O que fica no código** (pede um desenvolvedor): o layout e a ordem das seções, as fontes, os ícones disponíveis
+para os cartões, os nomes das regiões lidos por leitores de tela (ex.: "Navegação principal") e as mensagens
+de erro técnico.
 
 **Não tem servidor nem banco de dados.** O conteúdo fica em arquivos JSON dentro deste repositório, e o
-**painel admin** (`/#admin`, link "Admin" no rodapé) edita esses arquivos e publica direto no GitHub.
-Depois de publicar, o site se atualiza sozinho em 1–2 minutos. Não tem custo e nada "dorme" por falta de uso.
+**painel admin** (endereço do site + `/#admin`; não há link para ele no site) edita esses arquivos e publica
+direto no GitHub. Depois de publicar, o site se atualiza sozinho em 1–2 minutos. Não tem custo e nada "dorme"
+por falta de uso.
 
 ---
 
@@ -21,13 +31,16 @@ Depois de publicar, o site se atualiza sozinho em 1–2 minutos. Não tem custo 
 2. Entre com um **token do GitHub** (veja abaixo). Ele fica salvo só naquele navegador.
 3. Faça as alterações nas abas. Elas ficam salvas como rascunho no navegador. Pode fechar e voltar depois.
 4. Clique em **Pré-visualizar** para abrir o site com o rascunho (a prévia se atualiza enquanto você edita).
-5. Clique em **Publicar no site**.
+5. Clique em **Publicar no site**. Aparece um link para acompanhar o deploy no GitHub (aba Actions).
+
+Se outra pessoa publicou depois que você começou a editar, o painel **bloqueia a publicação** e explica o que
+fazer, para uma publicação não apagar a outra. Links sem `https://` também bloqueiam a publicação até serem corrigidos.
 
 | Aba | Para quê |
 |---|---|
 | **Edição** | Número da edição, ano, situação (em andamento / concluída), data do Demo Day, cronograma da home e o botão **Começar nova edição** |
-| **Regras de pontuação** | As ações que valem pontos (nome, tipo, pontos, categoria, coluna da planilha), as categorias (nome e cor), os níveis e os estágios das startups. Dá para criar, renomear, reordenar e excluir |
-| **Textos e imagens** | Todos os textos das páginas, logo, foto de fundo, links e redes sociais do rodapé. Aceita `**negrito**` e marcadores como `{n}` (número da edição) e `{demoDay}`, que se atualizam sozinhos |
+| **Regras de pontuação** | As ações que valem pontos (nome, tipo, pontos, categoria, coluna da planilha), as categorias (nome e cor), os níveis e os estágios das startups. Ações e categorias: criar, renomear, reordenar e excluir. Níveis: criar, renomear e excluir (a ordem segue a pontuação mínima). Estágios: criar, renomear e remover o último |
+| **Textos e imagens** | Textos das páginas, menu, botões e mensagens; logo, foto de fundo, cores da marca, descrição para o Google e imagem de compartilhamento; links e redes sociais do rodapé. Aceita `**negrito**` e marcadores como `{n}` (número da edição) e `{demoDay}`, que se atualizam sozinhos. Os campos com tamanho sugerido mostram um contador |
 | **Startups e pontos** | Cadastrar startups, foto/logo, personagem do pódio e lançar os pontos de cada ação. Os botões "+1" somam rapidamente nas ações de quantidade |
 | **Importar planilha** | Copiar as linhas da planilha (com os títulos) e colar. As colunas são reconhecidas pelo título, dá para ajustar qual coluna é qual ação, e há prévia antes de aplicar |
 | **Mentores / Mentores Tecnova** | Cadastro, foto, link de agendamento e status da agenda (aberta / em breve / fechada) |
@@ -102,4 +115,12 @@ npm run build    # gera dist/
 - **Publicação**: [`src/lib/github.js`](frontend-react/src/lib/github.js) usa a API Git Data do GitHub e grava tudo em **um commit**
   (JSON + fotos novas). Fotos antigas nunca são apagadas, para que backups e versões anteriores continuem funcionando.
 - **Importação da planilha**: [`src/lib/planilha.js`](frontend-react/src/lib/planilha.js) (reconhece as colunas pelo título; o mapeamento é ajustável).
+- **Padrões**: [`src/padroes/`](frontend-react/src/padroes/) guarda o valor padrão de cada texto, cor e regra. O que foi publicado
+  pelo admin é aplicado por cima, campo a campo ([`src/lib/mesclar.js`](frontend-react/src/lib/mesclar.js)): um campo novo no código
+  aparece com o valor padrão até alguém editá-lo, sem quebrar o site.
+- **Tema**: as cores de `site.tema` viram variáveis CSS (`--orange`, `--green`…) aplicadas no `App.jsx`; o CSS usa só as variáveis.
+- **Título, descrição, `og:*` e ícone** do `index.html` e da página `tecnova.html` são gerados no build a partir do `site.json`
+  (plugin em [`vite.config.js`](frontend-react/vite.config.js)). Por isso não existe `public/tecnova.html`.
+- **Ícones**: [Lucide](https://lucide.dev) (`lucide-react`, licença ISC), todos centralizados em
+  [`src/components/Icone.jsx`](frontend-react/src/components/Icone.jsx).
 - **Admin**: [`src/pages/admin/`](frontend-react/src/pages/admin/). Ele é carregado só quando alguém abre `#admin`.

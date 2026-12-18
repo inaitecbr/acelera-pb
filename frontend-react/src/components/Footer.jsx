@@ -79,7 +79,8 @@ export default function Footer({ navigate }) {
       <div className="footer-bar">
         <div className="footer-bar-inner si">
           <span className="footer-copy">{t(r.copyright)}</span>
-          <span className="footer-credit"><Rico texto={t(r.credito)} /> · <a href="#admin" className="footer-link" style={{ display: 'inline', opacity: .5 }}>Admin</a></span>
+          {/* O painel fica em …/#admin: sem link público, para o rodapé não parecer site em construção. */}
+          {t(r.credito) && <span className="footer-credit"><Rico texto={t(r.credito)} /></span>}
         </div>
       </div>
     </footer>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useDados } from '../lib/dados'
+import Icone from './Icone'
 
 /**
  * Faixa com rolagem horizontal que avisa quando há mais conteúdo fora da tela:
@@ -38,10 +39,10 @@ export default function TrilhoRolavel({ className = '', children }) {
     <div className={`trilho${lados.esq ? ' tem-esq' : ''}${lados.dir ? ' tem-dir' : ''}`}>
       <div ref={ref} className={className}>{children}</div>
       {lados.esq && (
-        <button type="button" className="trilho-seta trilho-seta--esq" onClick={() => rolar(-1)} aria-label={t(ui.cronograma.anteriores)}>‹</button>
+        <button type="button" className="trilho-seta trilho-seta--esq" onClick={() => rolar(-1)} aria-label={t(ui.cronograma.anteriores)}><Icone nome="seta-esquerda" /></button>
       )}
       {lados.dir && (
-        <button type="button" className="trilho-seta trilho-seta--dir" onClick={() => rolar(1)} aria-label={t(ui.cronograma.proximas)}>›</button>
+        <button type="button" className="trilho-seta trilho-seta--dir" onClick={() => rolar(1)} aria-label={t(ui.cronograma.proximas)}><Icone nome="seta-direita" /></button>
       )}
     </div>
   )

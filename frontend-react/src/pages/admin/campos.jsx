@@ -1,6 +1,7 @@
 import { useState, useId } from 'react'
 import PhotoCropModal from '../../components/PhotoCropModal'
 import { img } from '../../lib/dados'
+import Icone, { ICONES_CARTAO, nomeDoIcone } from '../../components/Icone'
 
 /** Descrição do campo (abaixo do rótulo): o que é e onde aparece no site. */
 function Descricao({ id, texto }) {
@@ -31,7 +32,7 @@ export function Campo({ label, valor, onChange, tipo = 'text', dica, erro, limit
       <label className="fl" htmlFor={id}>{label}</label>
       <Descricao id={`${id}-d`} texto={dica} />
       {tipo === 'textarea'
-        ? <textarea rows={3} style={{ resize: 'vertical' }} {...props} />
+        ? <textarea rows={3} {...props} />
         : <input type={tipo} {...props} />}
       {erro && <small className="adm-erro" id={`${id}-e`} role="alert">{erro}</small>}
       {limite && (
@@ -40,6 +41,29 @@ export function Campo({ label, valor, onChange, tipo = 'text', dica, erro, limit
           {passou && ' — textos maiores podem ser cortados ou desalinhar o layout'}
         </small>
       )}
+    </div>
+  )
+}
+
+/**
+ * Escolha de ícone (cartões do "Sobre"): uma grade de botões, um por ícone.
+ * Valores antigos com emoji aparecem já marcados no ícone equivalente.
+ */
+export function SeletorIcone({ label, valor, onChange, dica }) {
+  const id = useId()
+  const atual = nomeDoIcone(valor)
+  return (
+    <div className="fg">
+      <span className="fl" id={`${id}-l`}>{label}</span>
+      <Descricao id={`${id}-d`} texto={dica} />
+      <div className="adm-icones" role="radiogroup" aria-labelledby={`${id}-l`} aria-describedby={dica ? `${id}-d` : undefined}>
+        {ICONES_CARTAO.map(([nome, rotulo]) => (
+          <button key={nome} type="button" role="radio" aria-checked={atual === nome} title={rotulo} aria-label={rotulo}
+            className={`adm-icone${atual === nome ? ' on' : ''}`} onClick={() => onChange(nome)}>
+            <Icone nome={nome} />
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
@@ -101,16 +125,16 @@ export function FotoInput({ label = 'Foto', valor, onChange, redondo = true, sem
   }
 
   return (
-    <div className="fg" style={{ marginBottom: '0.875rem' }}>
+    <div className="fg fg--foto">
       <span className="fl">{label}</span>
       <Descricao id={`${id}-d`} texto={dica} />
       <div className="foto-upload-wrap">
-        <div className="foto-preview" style={{ backgroundImage: valor ? `url(${img(valor)})` : 'none', borderRadius: redondo ? '50%' : undefined, backgroundSize: semCorte ? 'contain' : undefined, backgroundRepeat: 'no-repeat', backgroundPosition: 'center' }}>
+        <div className={`foto-preview${semCorte ? ' foto-preview--inteira' : ''}`} style={valor ? { '--foto': `url(${img(valor)})` } : undefined}>
           {!valor && <span className="foto-preview-ph">Sem foto</span>}
         </div>
         <div className="foto-upload-actions">
-          <label className="btn-upload" htmlFor={id}>📁 Escolher arquivo</label>
-          <input type="file" id={id} accept="image/png,image/jpeg,image/webp" style={{ display: 'none' }} onChange={onArquivo} />
+          <label className="btn-upload" htmlFor={id}><Icone nome="pasta" /> Escolher arquivo</label>
+          <input type="file" id={id} accept="image/png,image/jpeg,image/webp" className="u-oculto" onChange={onArquivo} />
           {valor && <button type="button" className="ab del" onClick={() => onChange('')}>Remover</button>}
         </div>
       </div>
@@ -131,7 +155,7 @@ export function Cabecalho({ texto, botao, onNovo }) {
   return (
     <div className="fc adm-cab">
       <span>{texto}</span>
-      {onNovo && <button className="btn-add" style={{ margin: 0 }} onClick={onNovo}>{botao}</button>}
+      {onNovo && <button className="btn-add u-m0" onClick={onNovo}>{botao}</button>}
     </div>
   )
 }

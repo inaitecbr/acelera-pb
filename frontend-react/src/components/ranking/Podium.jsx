@@ -1,217 +1,48 @@
 import { img, useDados } from '../../lib/dados'
+import Icone from '../Icone'
 
-const CFG = {
-  1: { personaW: 198, personaH: 316, medalha: '🥇' },
-  2: { personaW: 200, personaH: 200, medalha: '🥈' },
-  3: { personaW: 250, personaH: 196, medalha: '🥉' },
-}
-
-const sc = (px) => `calc(var(--pod-scale, 1) * ${px}px)`
-
+/**
+ * Pódio dos 3 primeiros. Toda a aparência fica no CSS (liquid-glass.css, seção
+ * "Pódio"): cores e tamanhos de cada posição saem das classes rk3d-pod-1/2/3.
+ */
 function Persona({ startup }) {
-  const imgStyle = {
-    width: '100%',
-    height: '100%',
-    objectFit: startup.foto ? 'cover' : 'contain',
-    borderRadius: startup.foto ? sc(28) : 0,
-    filter: 'drop-shadow(0 18px 13px rgba(0,0,0,.35)) drop-shadow(0 0 14px color-mix(in srgb, var(--accent) 18%, transparent))',
-    transform: 'translateZ(0)',
-    opacity: 0.98,
+  if (startup.persona || startup.foto) {
+    return (
+      <img
+        className={`rk3d-persona-img${startup.persona ? '' : ' rk3d-persona-img--foto'}`}
+        src={img(startup.persona || startup.foto)}
+        alt=""
+      />
+    )
   }
-
-  if (startup.persona) {
-    return <img src={img(startup.persona)} alt="" style={imgStyle} />
-  }
-
-  if (startup.foto) {
-    return <img src={img(startup.foto)} alt="" style={imgStyle} />
-  }
-
   return (
-    <div
-      style={{
-        width: '100%',
-        height: '100%',
-        display: 'flex',
-        alignItems: 'flex-end',
-        justifyContent: 'center',
-        position: 'relative',
-      }}
-    >
-      <div
-        style={{
-          width: sc(96),
-          height: sc(96),
-          borderRadius: '50%',
-          border: '2px solid rgba(255,255,255,.35)',
-          background:
-            'radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--accent) 18%, transparent) 0%, rgba(255,255,255,.06) 35%, rgba(0,0,0,0) 72%)',
-          boxShadow:
-            'inset 0 0 0 1px rgba(255,255,255,.08), 0 0 26px color-mix(in srgb, var(--accent) 18%, transparent)',
-          color: '#fff',
-          fontWeight: 900,
-          fontSize: sc(34),
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        {startup.name?.trim()?.slice(0, 1).toUpperCase() || 'A'}
-      </div>
+    <div className="rk3d-persona-vazia">
+      <div className="rk3d-persona-inicial">{startup.name?.trim()?.slice(0, 1).toUpperCase() || 'A'}</div>
     </div>
   )
 }
 
 function PodCard({ startup, rank }) {
   const { ui, t, pontos, nomeStartup } = useDados()
-  const config = CFG[rank]
-  const pts = pontos(startup.pts)
-
-  // aparência por rank (teal/dark)
-  const rankAccent = rank === 1 ? 'var(--gold)' : rank === 2 ? 'var(--silver)' : 'var(--bronze)'
-  const rankPts = rank === 1 ? 'var(--gold)' : rank === 2 ? 'color-mix(in srgb, var(--silver) 55%, white)' : 'color-mix(in srgb, var(--bronze) 80%, white)'
-
+  const nome = nomeStartup(startup)
   return (
-    <div
-      className={`rk3d-pod rk3d-pod-${rank}`}
-      style={{
-        position: 'relative',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        maxWidth: sc(260),
-        zIndex: 2,
-      }}
-    >
-      {/* fumaça surgindo (fundo) */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          top: sc(30),
-          left: '50%',
-          transform: 'translateX(-50%)',
-          width: sc(rank === 1 ? 240 : 220),
-          height: sc(rank === 1 ? 360 : 320),
-          borderRadius: '50%',
-          background:
-            `radial-gradient(55% 45% at 50% 55%, color-mix(in srgb, ${rankAccent} 22%, transparent) 0%, rgba(255,255,255,.06) 26%, transparent 60%)`,
-          filter: 'blur(26px) saturate(1.1)',
-          opacity: 0.95,
-          zIndex: 0,
-          pointerEvents: 'none',
-        }}
-      />
+    <div className={`rk3d-pod rk3d-pod-${rank}`}>
+      <div className="rk3d-pod-fumaca" aria-hidden="true" />
 
-      {/* copy (badge/nome/pts) */}
-      <div
-        className="rk3d-pod-copy"
-        style={{
-          position: 'relative',
-          zIndex: 5,
-          textAlign: 'center',
-          marginBottom: sc(8),
-          paddingTop: sc(6),
-        }}
-      >
-        <div
-          style={{
-            fontSize: sc(12),
-            color: rankAccent,
-            fontWeight: 800,
-            letterSpacing: '.06em',
-            textTransform: 'uppercase',
-          }}
-        >
-          {config.medalha} {t(ui.ranking.podio[rank - 1] ?? `${rank}º`)}
+      <div className="rk3d-pod-copy">
+        <div className="rk3d-pod-lugar">
+          <Icone nome="medalha" /> {t(ui.ranking.podio[rank - 1] ?? `${rank}º`)}
         </div>
-
-        <div
-          className="rk3d-pod-nome"
-          title={nomeStartup(startup)}
-          style={{
-            fontSize: sc(17 + (rank === 1 ? 4 : 0)),
-            fontWeight: 900,
-            letterSpacing: '-.01em',
-            lineHeight: 1.15,
-            marginTop: sc(2),
-          }}
-        >
-          {nomeStartup(startup)}
-        </div>
-
-        <div
-          style={{
-            fontSize: sc(rank === 1 ? 30 : rank === 2 ? 24 : 22),
-            color: rankPts,
-            fontWeight: 900,
-            lineHeight: 1,
-            marginTop: sc(3),
-          }}
-        >
-          {pts}
-          <span
-            style={{
-              fontSize: sc(12),
-              fontWeight: 700,
-              color: 'rgba(255,255,255,.55)',
-              marginLeft: sc(6),
-            }}
-          >
-            {t(ui.ranking.pts)}
-          </span>
+        <div className="rk3d-pod-nome" title={nome}>{nome}</div>
+        <div className="rk3d-pod-pts">
+          {pontos(startup.pts)}
+          <span>{t(ui.ranking.pts)}</span>
         </div>
       </div>
 
-      {/* personagem + "surgindo" + "fumacinha" embaixo */}
-      <div
-        className="rk3d-persona"
-        style={{
-          width: sc(config.personaW),
-          height: sc(config.personaH),
-          position: 'relative',
-          zIndex: 10,
-        }}
-      >
-        {/* sombra / mancha (opaca) */}
-        <div
-          aria-hidden="true"
-          style={{
-            position: 'absolute',
-            left: '50%',
-            bottom: sc(-10),
-            transform: 'translateX(-50%)',
-            width: sc(rank === 1 ? 190 : rank === 2 ? 170 : 185),
-            height: sc(rank === 1 ? 52 : 46),
-            borderRadius: '50%',
-            background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.55) 0%, rgba(0,0,0,.22) 35%, transparent 70%)',
-            filter: 'blur(2px)',
-            opacity: 0.85,
-            pointerEvents: 'none',
-          }}
-        />
-
-        {/* fumacinha de máquina de fumaça (mais "bottom" e com tom teal) */}
-        <div
-          aria-hidden="true"
-          style={{
-            position: 'absolute',
-            left: '50%',
-            bottom: sc(-26),
-            transform: 'translateX(-50%)',
-            width: sc(rank === 1 ? 210 : 190),
-            height: sc(rank === 1 ? 86 : 76),
-            borderRadius: '50%',
-            background:
-              `radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--accent) 35%, transparent) 0%, color-mix(in srgb, var(--accent) 14%, transparent) 30%, transparent 68%),
-               radial-gradient(ellipse at 50% 45%, color-mix(in srgb, ${rankAccent} 18%, transparent) 0%, transparent 55%)`,
-            filter: 'blur(10px) saturate(1.25)',
-            opacity: 0.95,
-            pointerEvents: 'none',
-          }}
-        />
-
-        {/* personagem */}
+      <div className="rk3d-persona">
+        <div className="rk3d-persona-sombra" aria-hidden="true" />
+        <div className="rk3d-persona-brilho" aria-hidden="true" />
         <Persona startup={startup} />
       </div>
     </div>

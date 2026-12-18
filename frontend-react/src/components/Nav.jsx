@@ -59,7 +59,7 @@ export default function Nav({ page, navigate }) {
         onClick={e => go('home', e)}
         aria-label={t(menu.voltarInicio)}
       >
-        <img src={img(site.imagens?.logo || 'logo.png')} alt={edicao.programa} style={{ height: 46, width: 'auto', display: 'block' }} />
+        <img src={img(site.imagens?.logo || 'logo.png')} alt={edicao.programa} className="nav-logo-img" />
       </button>
 
       <div

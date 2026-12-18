@@ -12,6 +12,8 @@ import TabMentores from './TabMentores'
 import TabWorkshops from './TabWorkshops'
 import TabBackup from './TabBackup'
 import ErrorBoundary from '../../components/ErrorBoundary'
+import Icone from '../../components/Icone'
+import { ConfirmarProvider, useConfirmar } from './Confirmar'
 import './admin.css'
 
 const CHAVE_LOGIN = 'apb-admin-login'
@@ -57,7 +59,7 @@ function Login({ onEntrar }) {
         <input id="adm-repo" className="ai" value={repo} onChange={e => setRepo(e.target.value)} placeholder="empresa/acelera-pedra-branca" required />
         <label className="fl" htmlFor="adm-token">Token do GitHub</label>
         <input id="adm-token" className="ai" type="password" value={token} onChange={e => setToken(e.target.value)} placeholder="github_pat_..." required autoComplete="off" />
-        {erro && <div className="gate-err" style={{ display: 'block' }}>{erro}</div>}
+        {erro && <div className="gate-err on">{erro}</div>}
         <button className="gate-btn" type="submit" disabled={busy}>{busy ? 'Verificando...' : 'Entrar'}</button>
 
         <details className="adm-ajuda">
@@ -83,55 +85,55 @@ function Login({ onEntrar }) {
 // Seções do painel: menu lateral + cabeçalho explicativo de cada uma.
 const ABAS = [
   {
-    id: 'edicao', grupo: 'Conteúdo', icone: '📅', label: 'Edição',
+    id: 'edicao', grupo: 'Conteúdo', icone: 'calendario', label: 'Edição',
     desc: 'Número, ano, situação, Demo Day e cronograma',
     sobre: 'Dados da edição atual do programa. É aqui que se marca se a edição está em andamento ou concluída, se define a data do Demo Day e se começa uma nova edição.',
     onde: [['Home', 'home'], ['Ranking', 'ranking']],
   },
   {
-    id: 'textos', grupo: 'Conteúdo', icone: '✏️', label: 'Textos e imagens',
+    id: 'textos', grupo: 'Conteúdo', icone: 'editar', label: 'Textos e imagens',
     desc: 'Todos os textos, logo, fundo e rodapé',
-    sobre: 'Tudo o que está escrito no site, separado por página e por seção. Também troca o logo, a foto de fundo do topo e os links do rodapé.',
+    sobre: 'Os textos do site, separados por página e por seção, incluindo menu e botões. Também troca o logo, a foto de fundo do topo, as cores e os links do rodapé.',
     onde: [['Home', 'home'], ['Mentorias', 'mentorias'], ['Tecnova', 'tecnova']],
   },
   {
-    id: 'startups', grupo: 'Programa', icone: '🚀', label: 'Startups e pontos',
+    id: 'startups', grupo: 'Programa', icone: 'foguete', label: 'Startups e pontos',
     desc: 'Cadastro das startups e lançamento de pontos',
     sobre: 'As startups participantes da edição. Abra uma startup para preencher o que ela fez em cada ação; o total e o nível são calculados automaticamente.',
     onde: [['Ranking', 'ranking'], ['Home (lista de empresas)', 'home']],
   },
   {
-    id: 'importar', grupo: 'Programa', icone: '📥', label: 'Importar planilha',
+    id: 'importar', grupo: 'Programa', icone: 'planilha', label: 'Importar planilha',
     desc: 'Atualizar os pontos colando da planilha',
     sobre: 'Atalho para atualizar a pontuação de várias startups de uma vez, colando as células da planilha de controle. Mostra uma prévia antes de aplicar.',
     onde: [['Ranking', 'ranking']],
   },
   {
-    id: 'mentores', grupo: 'Programa', icone: '🧑‍🏫', label: 'Mentores',
+    id: 'mentores', grupo: 'Programa', icone: 'pessoas', label: 'Mentores',
     desc: 'Mentores do Acelera e links de agendamento',
     sobre: 'Mentores que aparecem na página Mentorias. Com a agenda “aberta”, o card mostra o botão para a startup agendar um horário.',
     onde: [['Mentorias', 'mentorias']],
   },
   {
-    id: 'tecnova', grupo: 'Programa', icone: '🔬', label: 'Mentores Tecnova',
+    id: 'tecnova', grupo: 'Programa', icone: 'microscopio', label: 'Mentores Tecnova',
     desc: 'Página separada do programa Tecnova',
     sobre: 'Mentores da página avulsa do programa Tecnova (endereço /#tecnova), que não aparece no menu do Acelera.',
     onde: [['Página Tecnova', 'tecnova']],
   },
   {
-    id: 'workshops', grupo: 'Programa', icone: '🎓', label: 'Workshops',
+    id: 'workshops', grupo: 'Programa', icone: 'formatura', label: 'Workshops',
     desc: 'Trilha formativa: datas, temas e mentores',
     sobre: 'Os encontros da trilha formativa. A numeração e o status (realizado, hoje, próximo) são automáticos, pela data.',
     onde: [['Home (Trilha)', 'home']],
   },
   {
-    id: 'regras', grupo: 'Configuração', icone: '⚙️', label: 'Regras de pontuação',
+    id: 'regras', grupo: 'Configuração', icone: 'configuracoes', label: 'Regras de pontuação',
     desc: 'Ações que valem pontos, categorias, níveis',
     sobre: 'Define como a pontuação funciona: quais ações valem pontos e quanto, como elas se agrupam, os níveis (Explorador, Elite...) e os estágios das startups. Mudou aqui, o ranking inteiro é recalculado.',
     onde: [['Ranking', 'ranking']],
   },
   {
-    id: 'backup', grupo: 'Ferramentas', icone: '💾', label: 'Backup',
+    id: 'backup', grupo: 'Ferramentas', icone: 'salvar', label: 'Backup',
     desc: 'Baixar ou restaurar uma cópia dos dados',
     sobre: 'Gera um arquivo com todos os dados do painel, para guardar ou levar para outro computador. Restaurar só substitui o rascunho; o site muda depois de publicar.',
     onde: [],
@@ -143,13 +145,13 @@ const GRUPOS = [...new Set(ABAS.map(a => a.grupo))]
 function IntroSecao({ aba }) {
   return (
     <header className="adm-intro">
-      <h3><span aria-hidden="true">{aba.icone}</span> {aba.label}</h3>
+      <h3><Icone nome={aba.icone} /> {aba.label}</h3>
       <p>{aba.sobre}</p>
       {aba.onde.length > 0 && (
         <p className="adm-intro-onde">
           Aparece em:{' '}
           {aba.onde.map(([nome, hash], i) => (
-            <span key={hash + i}>{i > 0 && ' · '}<a href={`?previa#${hash}`} target="_blank" rel="noopener noreferrer">{nome} ↗</a></span>
+            <span key={hash + i}>{i > 0 && ' · '}<a href={`?previa#${hash}`} target="_blank" rel="noopener noreferrer">{nome} <Icone nome="link-externo" /></a></span>
           ))}
         </p>
       )}
@@ -162,11 +164,13 @@ export default function AdminPage({ showToast }) {
   const [logado, setLogado] = useState(() => Boolean(ler(CHAVE_LOGIN)))
   if (!logado) return <Login onEntrar={c => { setCfg(c); setLogado(true) }} />
   return (
-    <Painel
-      cfg={cfg}
-      showToast={showToast}
-      sair={() => { gravar(CHAVE_LOGIN, null); setCfg(null); setLogado(false) }}
-    />
+    <ConfirmarProvider>
+      <Painel
+        cfg={cfg}
+        showToast={showToast}
+        sair={() => { gravar(CHAVE_LOGIN, null); setCfg(null); setLogado(false) }}
+      />
+    </ConfirmarProvider>
   )
 }
 
@@ -210,6 +214,8 @@ function Painel({ cfg, showToast, sair }) {
   const [conflito, setConflito] = useState(null)
   const [aba, setAba] = useState('startups')
   const [publicando, setPublicando] = useState(false)
+  const [publicacao, setPublicacao] = useState(null) // { commit } da última publicação, para o aviso com o link do deploy
+  const confirmar = useConfirmar()
   const [carregando, setCarregando] = useState(Boolean(cfg))
   // Mensagem quando a leitura do GitHub falha: o painel mostra o erro e o botão "Tentar de novo".
   const [erroCarga, setErroCarga] = useState(null)
@@ -271,8 +277,9 @@ function Painel({ cfg, showToast, sair }) {
   async function onPublicar() {
     if (!cfg) { showToast('Entre com um token do GitHub para publicar.'); return }
     if (linksRuins.length) { showToast('Corrija os links indicados no aviso antes de publicar.'); return }
-    if (!window.confirm('Publicar as alterações no site? Ele atualiza em 1–2 minutos.')) return
+    if (!(await confirmar({ titulo: 'Publicar as alterações no site?', mensagem: 'O site atualiza sozinho em 1–2 minutos.', botao: 'Publicar' }))) return
     setPublicando(true)
+    setPublicacao(null)
     // "Pontuação atualizada em": só muda quando algo que mexe nos pontos mudou (ações, pesos, startups,
     // valores lançados). Corrigir um texto não muda essa data. A comparação é com a versão publicada.
     const pontuacaoMudou = assinaturaPontuacao(dados) !== assinaturaPontuacao(publicado)
@@ -280,13 +287,13 @@ function Painel({ cfg, showToast, sair }) {
       ? { ...dados, edicao: { ...dados.edicao, pontuacaoAtualizadaEm: new Date().toISOString() } }
       : dados
     try {
-      const { dados: gravados, versao } = await publicar(cfg, paraPublicar, base)
+      const { dados: gravados, versao, commit } = await publicar(cfg, paraPublicar, base)
       gravar(CHAVE_RASCUNHO, null)
       setPublicado(gravados)
       setDados(gravados)
       setVersaoPublicada(versao)
       setBase(versao)
-      showToast('Publicado! O site atualiza em 1–2 minutos.')
+      setPublicacao({ commit })
     } catch (err) {
       if (err instanceof ConflitoPublicacao) {
         setConflito(err.motivo)
@@ -297,8 +304,9 @@ function Painel({ cfg, showToast, sair }) {
     } finally { setPublicando(false) }
   }
 
-  function descartar() {
-    if (!window.confirm('Descartar todas as alterações não publicadas?')) return
+  async function descartar() {
+    if (!(await confirmar({ titulo: 'Descartar todas as alterações não publicadas?', mensagem: 'O painel volta para a versão que está no site. Isso não tem como desfazer.', botao: 'Descartar', perigo: true }))) return
+    setPublicacao(null)
     // Com token, recarrega do GitHub: a versão carregada ao abrir o painel pode já estar velha.
     if (cfg) carregar(true)
     else setDados(publicado)
@@ -308,7 +316,7 @@ function Painel({ cfg, showToast, sair }) {
   const props = { dados, alterar, showToast }
 
   return (
-    <div className="admin-panel" style={{ display: 'block' }}>
+    <div className="admin-panel on">
       <div className="admin-top">
         <h2>Painel Administrativo</h2>
         <div className="adm-top-dir">
@@ -337,6 +345,19 @@ function Painel({ cfg, showToast, sair }) {
         )}
       </div>
 
+      {/* Depois de publicar: o GitHub Actions monta o site. O link mostra o andamento (bolinha amarela = montando, verde = no ar). */}
+      {publicacao && !alterado && (
+        <div className="fc adm-publicado" role="status">
+          <p><b>Publicado.</b> O site atualiza sozinho em 1–2 minutos.{' '}
+            <a href={`https://github.com/${cfg.repo}/actions`} target="_blank" rel="noopener noreferrer">
+              Acompanhar o deploy no GitHub <Icone nome="link-externo" />
+            </a>
+          </p>
+          <p className="adm-dica">Na página que abre, a primeira linha é esta publicação: amarelo é “montando o site”, verde é “no ar”, vermelho é erro.</p>
+          <button type="button" className="adm-fechar" onClick={() => setPublicacao(null)} aria-label="Fechar aviso"><Icone nome="fechar" /></button>
+        </div>
+      )}
+
       {alterado && linksRuins.length > 0 && (
         <div className="fc adm-conflito" role="alert">
           <h4>Há links que não vão funcionar no site</h4>
@@ -364,7 +385,7 @@ function Painel({ cfg, showToast, sair }) {
               {ABAS.filter(t => t.grupo === g).map(t => (
                 <button key={t.id} role="tab" aria-selected={aba === t.id} aria-label={t.label}
                   className={`adm-nav-item${aba === t.id ? ' on' : ''}`} onClick={() => setAba(t.id)}>
-                  <span className="adm-nav-ico" aria-hidden="true">{t.icone}</span>
+                  <span className="adm-nav-ico"><Icone nome={t.icone} /></span>
                   <span><b>{t.label}</b><small>{t.desc}</small></span>
                 </button>
               ))}

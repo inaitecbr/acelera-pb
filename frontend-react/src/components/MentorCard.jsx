@@ -59,7 +59,7 @@ export function SecoesMentores({ mentores }) {
   return grupos.filter(g => g.lista.length > 0).map(g => (
     <div className="ment-section ment-section--dim" key={g.titulo}>
       <div className="si">
-        <p className="sec-tag" style={{ marginBottom: '1.5rem' }}>{g.titulo}</p>
+        <p className="sec-tag ment-section-tag">{g.titulo}</p>
         <div className="ment-grid">
           {g.lista.map(m => <MentorCard key={m.id} m={m} />)}
         </div>

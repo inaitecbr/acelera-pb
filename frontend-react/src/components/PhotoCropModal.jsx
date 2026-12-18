@@ -59,7 +59,7 @@ export default function PhotoCropModal({ src, onConfirm, onCancel, onError }) {
       <div className="crop-overlay" onClick={e => e.target === e.currentTarget && onCancel()}>
         <div className="crop-modal">
           <p className="crop-title">Não foi possível abrir essa foto</p>
-          <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.6)', textAlign: 'center', margin: '0 0 1rem' }}>
+          <p className="crop-dica">
             O formato do arquivo não é suportado pelo navegador — isso é comum em fotos HEIC tiradas por iPhone. Exporte a foto como JPG ou PNG e envie novamente.
           </p>
           <div className="crop-actions">

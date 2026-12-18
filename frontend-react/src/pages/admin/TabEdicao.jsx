@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Campo, Selecao } from './campos'
+import { useConfirmar } from './Confirmar'
+import Icone from '../../components/Icone'
 
 const STATUS_EDICAO = [
   { value: 'em_andamento', label: 'Em andamento (ranking “ao vivo”)' },
@@ -15,13 +17,15 @@ function NovaEdicao({ dados, alterar, showToast }) {
   const [aberto, setAberto] = useState(false)
   const [manterStartups, setManterStartups] = useState(false)
   const proxima = dados.edicao.edicao + 1
+  const confirmar = useConfirmar()
 
-  function iniciar() {
-    if (!window.confirm(
-      `Começar a ${proxima}ª edição?\n\n` +
-      (manterStartups ? 'As startups serão mantidas, com a pontuação zerada.' : 'Todas as startups da edição atual serão removidas.') +
-      '\n\nDica: baixe um backup antes (aba Backup). A edição anterior também fica guardada no histórico do GitHub.'
-    )) return
+  async function iniciar() {
+    if (!(await confirmar({
+      titulo: `Começar a ${proxima}ª edição?`,
+      mensagem: (manterStartups ? 'As startups serão mantidas, com a pontuação zerada.' : 'Todas as startups da edição atual serão removidas.') +
+        '\n\nDica: baixe um backup antes (aba Backup). A edição anterior também fica guardada no histórico do GitHub.',
+      botao: `Começar a ${proxima}ª edição`, perigo: true,
+    }))) return
     alterar('edicao', e => ({
       ...e,
       edicao: proxima,
@@ -48,7 +52,7 @@ function NovaEdicao({ dados, alterar, showToast }) {
         <button className="btn-c" onClick={() => setAberto(true)}>Preparar {proxima}ª edição…</button>
       ) : (
         <>
-          <label className="adm-check" style={{ margin: '.75rem 0' }}>
+          <label className="adm-check u-my-075">
             <input type="checkbox" checked={manterStartups} onChange={e => setManterStartups(e.target.checked)} />
             Manter as startups atuais (só zerar a pontuação)
           </label>
@@ -113,9 +117,9 @@ export default function TabEdicao({ dados, alterar, showToast }) {
               {STATUS_ETAPA.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
             <span className="adm-etapa-btns">
-              <button type="button" className="ab" onClick={() => moverEtapa(i, -1)} aria-label="Mover para cima">↑</button>
-              <button type="button" className="ab" onClick={() => moverEtapa(i, 1)} aria-label="Mover para baixo">↓</button>
-              <button type="button" className="ab del" onClick={() => removerEtapa(i)} aria-label="Remover etapa">✕</button>
+              <button type="button" className="ab" onClick={() => moverEtapa(i, -1)} aria-label="Mover para cima"><Icone nome="seta-cima" /></button>
+              <button type="button" className="ab" onClick={() => moverEtapa(i, 1)} aria-label="Mover para baixo"><Icone nome="seta-baixo" /></button>
+              <button type="button" className="ab del" onClick={() => removerEtapa(i)} aria-label="Remover etapa"><Icone nome="fechar" /></button>
             </span>
           </div>
         ))}

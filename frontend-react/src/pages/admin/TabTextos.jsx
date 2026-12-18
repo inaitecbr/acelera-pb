@@ -3,8 +3,10 @@ import { MARCADORES } from '../../lib/dados'
 import SITE_PADRAO from '../../padroes/site.json'
 
 const TEMA_PADRAO = SITE_PADRAO.tema
-import { Campo, FotoInput } from './campos'
+import { Campo, FotoInput, SeletorIcone } from './campos'
 import { erroDeLink } from '../../lib/links'
+import { useConfirmar } from './Confirmar'
+import Icone from '../../components/Icone'
 
 // O que cada texto é e onde aparece no site (mostrado abaixo do nome do campo).
 const DESCRICOES = {
@@ -173,15 +175,16 @@ function ListaEditavel({ itens, campos, novo, onChange, rotuloNovo }) {
       {itens.map((item, i) => (
         <div className="adm-item" key={i}>
           <div className="adm-item-campos">
-            {campos.map(([k, label, tipo, dica, validar, limite]) => (
-              <Campo key={k} label={label} tipo={tipo || 'text'} dica={dica} valor={item[k]} onChange={v => set(i, k, v)}
-                erro={validar?.(item[k])} limite={limite} />
+            {campos.map(([k, label, tipo, dica, validar, limite]) => (tipo === 'icone'
+              ? <SeletorIcone key={k} label={label} dica={dica} valor={item[k]} onChange={v => set(i, k, v)} />
+              : <Campo key={k} label={label} tipo={tipo || 'text'} dica={dica} valor={item[k]} onChange={v => set(i, k, v)}
+                  erro={validar?.(item[k])} limite={limite} />
             ))}
           </div>
           <span className="adm-etapa-btns">
-            <button type="button" className="ab" onClick={() => mover(i, -1)} aria-label="Mover para cima">↑</button>
-            <button type="button" className="ab" onClick={() => mover(i, 1)} aria-label="Mover para baixo">↓</button>
-            <button type="button" className="ab del" onClick={() => onChange(itens.filter((_, j) => j !== i))} aria-label="Remover">✕</button>
+            <button type="button" className="ab" onClick={() => mover(i, -1)} aria-label="Mover para cima"><Icone nome="seta-cima" /></button>
+            <button type="button" className="ab" onClick={() => mover(i, 1)} aria-label="Mover para baixo"><Icone nome="seta-baixo" /></button>
+            <button type="button" className="ab del" onClick={() => onChange(itens.filter((_, j) => j !== i))} aria-label="Remover"><Icone nome="fechar" /></button>
           </span>
         </div>
       ))}
@@ -192,6 +195,7 @@ function ListaEditavel({ itens, campos, novo, onChange, rotuloNovo }) {
 
 export default function TabTextos({ dados, alterar, showToast }) {
   const site = dados.site
+  const confirmar = useConfirmar()
   /** Altera um campo dentro de uma seção: set('hero', 'titulo1')(valor) */
   const set = (secao, campo) => valor =>
     alterar('site', s => ({ ...s, [secao]: { ...s[secao], [campo]: valor } }))
@@ -213,7 +217,7 @@ export default function TabTextos({ dados, alterar, showToast }) {
       <div className="fc">
         <h4>Textos e imagens do site</h4>
         <p className="adm-dica">
-          Tudo o que aparece no site pode ser mudado aqui. Use <b>Pré-visualizar</b> (no topo) para ver como fica antes de publicar.
+          Os textos, imagens e cores do site mudam aqui. Use <b>Pré-visualizar</b> (no topo) para ver como fica antes de publicar.
           Nos textos, <code>**palavra**</code> deixa em <b>negrito</b>, e Enter quebra a linha.
         </p>
         <p className="adm-dica">
@@ -270,8 +274,8 @@ export default function TabTextos({ dados, alterar, showToast }) {
         <small className="adm-desc">Os quadros de destaque abaixo do texto. Adicione, remova ou reordene.</small>
         <ListaEditavel
           itens={site.sobre.pilares}
-          campos={[['icone', 'Ícone (emoji)', null, 'Um emoji, ex.: 🏆'], ['titulo', 'Título', null, 'Título do cartão', null, 28], ['texto', 'Texto', 'textarea', 'Explicação curta. Textos maiores aparecem cortados, com o botão “ver mais”.', null, 140]]}
-          novo={{ icone: '✨', titulo: '', texto: '' }}
+          campos={[['icone', 'Ícone', 'icone', 'Desenho acima do título do cartão.'], ['titulo', 'Título', null, 'Título do cartão', null, 28], ['texto', 'Texto', 'textarea', 'Explicação curta. Textos maiores aparecem cortados, com o botão “ver mais”.', null, 140]]}
+          novo={{ icone: 'brilho', titulo: '', texto: '' }}
           rotuloNovo="+ Cartão"
           onChange={v => set('sobre', 'pilares')(v)}
         />
@@ -366,8 +370,9 @@ export default function TabTextos({ dados, alterar, showToast }) {
             <CampoCor key={i} label={`Cor ${i + 1}`} valor={cor} onChange={setCaminho(`tema.paleta.${i}`)} />
           ))}
         </div>
-        <button type="button" className="btn-c" onClick={() => {
-          if (window.confirm('Voltar todas as cores para as originais do site?')) alterar('site', s => ({ ...s, tema: TEMA_PADRAO }))
+        <button type="button" className="btn-c" onClick={async () => {
+          if (await confirmar({ titulo: 'Voltar todas as cores para as originais do site?', mensagem: 'As cores escolhidas aqui são substituídas pelas do padrão.', botao: 'Voltar às originais' }))
+            alterar('site', s => ({ ...s, tema: TEMA_PADRAO }))
         }}>Voltar às cores originais</button>
       </Grupo>
 

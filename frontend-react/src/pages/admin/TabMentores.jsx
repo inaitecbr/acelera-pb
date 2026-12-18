@@ -3,12 +3,11 @@ import { STATUS_MENTOR } from '../../components/MentorCard'
 import { novoId } from '../../lib/utils'
 import { Campo, Selecao, FotoInput, Cabecalho, salvarItem, removerItem } from './campos'
 import { erroDeLink } from '../../lib/links'
+import { useConfirmar } from './Confirmar'
+import Icone from '../../components/Icone'
 
-const COR_STATUS = {
-  aberta: ['color-mix(in srgb, var(--green) 18%, transparent)', 'var(--green)'],
-  em_breve: ['color-mix(in srgb, var(--accent) 18%, transparent)', 'var(--accent)'],
-  fechada: ['rgba(255,255,255,0.08)', 'rgba(255,255,255,0.4)'],
-}
+// Situações com cor própria no seletor (classes adm-status--* em admin.css).
+const COR_STATUS = ['aberta', 'em_breve', 'fechada']
 
 function MentorForm({ inicial, onSalvar, onCancelar, showToast }) {
   const [m, setM] = useState(inicial)
@@ -47,6 +46,7 @@ function MentorForm({ inicial, onSalvar, onCancelar, showToast }) {
 }
 
 export default function TabMentores({ dados, alterar, showToast, programa }) {
+  const confirmar = useConfirmar()
   const [editando, setEditando] = useState(null)
   const mentores = dados.mentores.filter(m => (m.programa || 'acelera') === programa)
   const abertos = mentores.filter(m => m.status === 'aberta').length
@@ -69,7 +69,7 @@ export default function TabMentores({ dados, alterar, showToast, programa }) {
         />
       )}
       {programa === 'acelera' && abertos === 0 && (
-        <p className="adm-dica" style={{ marginBottom: '1rem' }}>
+        <p className="adm-dica u-mb-1">
           Nenhuma agenda aberta: a página Mentorias mostra todos os mentores como vitrine.
         </p>
       )}
@@ -78,26 +78,25 @@ export default function TabMentores({ dados, alterar, showToast, programa }) {
         <table className="atbl">
           <thead><tr><th>Nome</th><th>Especialidade</th><th>Agenda</th><th>Status</th><th></th></tr></thead>
           <tbody>
-            {mentores.length === 0 && <tr><td colSpan={5} className="empty" style={{ padding: '1.5rem' }}>Nenhum mentor cadastrado.</td></tr>}
+            {mentores.length === 0 && <tr><td colSpan={5} className="empty empty--tabela">Nenhum mentor cadastrado.</td></tr>}
             {mentores.map(m => {
-              const [bg, cor] = COR_STATUS[m.status] || COR_STATUS.fechada
               return (
                 <tr key={m.id}>
                   <td className="td-n">{m.nome}</td>
-                  <td>{m.especialidade || <span style={{ opacity: .4 }}>—</span>}</td>
+                  <td>{m.especialidade || <span className="u-vazio">—</span>}</td>
                   <td>{m.calendarUrl
-                    ? <a href={m.calendarUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--orange)', fontSize: 12 }}>Ver link ↗</a>
-                    : <span style={{ opacity: .4 }}>—</span>}
+                    ? <a href={m.calendarUrl} target="_blank" rel="noopener noreferrer" className="adm-link">Ver link <Icone nome="link-externo" /></a>
+                    : <span className="u-vazio">—</span>}
                   </td>
                   <td>
-                    <select className="adm-status" value={m.status} style={{ background: bg, color: cor }} aria-label={`Status da agenda de ${m.nome}`}
+                    <select className={`adm-status adm-status--${COR_STATUS.includes(m.status) ? m.status : 'fechada'}`} value={m.status} aria-label={`Status da agenda de ${m.nome}`}
                       onChange={e => alterar('mentores', l => salvarItem(l, { ...m, status: e.target.value }))}>
                       {STATUS_MENTOR.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                     </select>
                   </td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
+                  <td className="u-sem-quebra">
                     <button className="ab" onClick={() => setEditando(m)}>Editar</button>
-                    <button className="ab del" onClick={() => window.confirm(`Remover "${m.nome}"?`) && alterar('mentores', l => removerItem(l, m.id))}>Excluir</button>
+                    <button className="ab del" onClick={async () => (await confirmar({ titulo: `Excluir “${m.nome || 'mentor sem nome'}”?`, botao: 'Excluir', perigo: true })) && alterar('mentores', l => removerItem(l, m.id))}>Excluir</button>
                   </td>
                 </tr>
               )

@@ -55,14 +55,15 @@
   .adm-pub { top: 64px; }
 }
 
-/* Abas roláveis na horizontal (no mobile elas se sobrepunham) */
-.admin-panel .atabs { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: thin; }
-.admin-panel .atab { flex: 0 0 auto; white-space: nowrap; }
-
 /* Grupos recolhíveis e listas editáveis (aba Textos) */
 .adm-grupo summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; }
 .adm-grupo summary::-webkit-details-marker { display: none; }
-.adm-grupo summary::before { content: '▸'; color: var(--orange); transition: transform .15s; }
+.adm-grupo summary::before {
+  content: ''; width: 14px; height: 14px; flex-shrink: 0; background: var(--orange); transition: transform .15s;
+  /* seta (chevron-right da Lucide) desenhada como máscara, na cor do tema */
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
 .adm-grupo[open] summary::before { transform: rotate(90deg); }
 .adm-grupo summary h4 { margin: 0; }
 .adm-grupo-corpo { margin-top: 1rem; }
@@ -99,7 +100,8 @@
 .adm-nav-item b { display: block; font-size: 13px; font-weight: 600; }
 .adm-nav-item small { display: block; font-size: 11px; color: rgba(255,255,255,.45); margin-top: 2px; line-height: 1.35; }
 .adm-nav-item.on b { color: var(--orange); }
-.adm-nav-ico { font-size: 16px; line-height: 1.2; }
+.adm-nav-ico { display: flex; padding-top: 2px; color: var(--orange); }
+.adm-nav-ico .icone { width: 17px; height: 17px; }
 
 .adm-intro { margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
 .adm-intro h3 { font-family: var(--head); font-size: 22px; font-weight: 800; margin: 0 0 .4rem; }
@@ -134,3 +136,72 @@
 .adm-limite { display: block; color: rgba(255,255,255,.45); font-size: 11px; margin-top: 4px; line-height: 1.4; }
 .adm-limite--passou { color: var(--gold); }
 .adm-conflito ul { margin: .5rem 0 0 1.25rem; line-height: 1.7; }
+
+/* ── Ícones dentro de botões e títulos ─────────────────────────────── */
+.adm-intro h3 { display: flex; align-items: center; gap: .5rem; }
+.adm-intro h3 .icone { color: var(--orange); width: 22px; height: 22px; }
+.adm-intro-onde .icone, .adm-publicado a .icone { width: 12px; height: 12px; vertical-align: -1px; }
+.ab .icone { width: 13px; height: 13px; vertical-align: -2px; }
+.btn-upload .icone { width: 14px; height: 14px; vertical-align: -2px; margin-right: 2px; }
+
+/* ── Escolha de ícone dos cartões ──────────────────────────────────── */
+.adm-icones { display: flex; flex-wrap: wrap; gap: 6px; }
+.adm-icone {
+  width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+  background: rgba(255,255,255,.04); border: 1px solid var(--border); border-radius: 10px; color: rgba(255,255,255,.7);
+}
+.adm-icone .icone { width: 18px; height: 18px; }
+.adm-icone:hover { border-color: rgba(255,255,255,.3); color: #fff; }
+.adm-icone.on { border-color: var(--orange); background: color-mix(in srgb, var(--orange) 15%, transparent); color: var(--orange); }
+
+/* ── Caixa de confirmação (Confirmar.jsx) ──────────────────────────── */
+.adm-dialogo {
+  margin: auto; max-width: 440px; width: calc(100% - 2rem); padding: 1.5rem; color: var(--text);
+  background: var(--bg-deep); border: 1px solid rgba(255,255,255,.14); border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(0,0,0,.5);
+}
+.adm-dialogo::backdrop { background: rgba(0,0,0,.6); backdrop-filter: blur(3px); }
+.adm-dialogo h4 { font-family: var(--head); font-size: 17px; margin: 0 0 .6rem; line-height: 1.35; }
+.adm-dialogo p { color: rgba(255,255,255,.7); font-size: 14px; line-height: 1.6; margin: 0 0 1.25rem; white-space: pre-line; }
+.adm-dialogo .factions { justify-content: flex-end; margin: 0; }
+.btn-perigo { background: #DC2626; }
+.btn-perigo:hover { background: #B91C1C; }
+
+/* ── Aviso depois de publicar ──────────────────────────────────────── */
+.adm-publicado { position: relative; border-color: color-mix(in srgb, var(--green) 45%, transparent) !important; padding-right: 3rem; }
+.adm-publicado p { margin: 0 0 .35rem; }
+.adm-publicado a { color: var(--green); font-weight: 600; }
+.adm-fechar {
+  position: absolute; top: .75rem; right: .75rem; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+  background: none; border: 1px solid var(--border); border-radius: 8px; color: rgba(255,255,255,.6); cursor: pointer;
+}
+.adm-fechar .icone { width: 14px; height: 14px; }
+
+/* ── Pequenos ajustes que antes eram style={{…}} nos componentes ─────── */
+.admin-panel.on { display: block; }
+.gate-err.on { display: block; }
+textarea.fc-inp { resize: vertical; }
+label.btn-c { cursor: pointer; }
+.fg--foto { margin-bottom: .875rem; }
+.foto-preview { background-image: var(--foto, none); background-repeat: no-repeat; background-position: center; }
+.foto-preview--inteira { background-size: contain; }
+.empty--tabela { padding: 1.5rem; }
+.td-sub { color: rgba(255,255,255,.5); font-size: 11px; font-weight: 400; }
+.adm-link { color: var(--orange); font-size: 12px; }
+.adm-link .icone { width: 12px; height: 12px; vertical-align: -1px; }
+.adm-status--aberta { background: color-mix(in srgb, var(--green) 18%, transparent); color: var(--green); }
+.adm-status--em_breve { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
+.adm-status--fechada { background: rgba(255,255,255,.08); color: rgba(255,255,255,.4); }
+.crop-dica { font-size: 13px; color: rgba(255,255,255,.6); text-align: center; margin: 0 0 1rem; }
+.u-oculto { display: none; }
+.u-m0 { margin: 0 !important; }
+.u-mt-05 { margin-top: .5rem; }
+.u-mb-075 { margin-bottom: .75rem; }
+.u-mb-1 { margin-bottom: 1rem; }
+.u-my-075 { margin: .75rem 0; }
+.u-my-1 { margin: 1rem 0; }
+.u-fraco { opacity: .55; }
+.u-vazio { opacity: .4; }
+.u-peq { font-size: 12px; }
+.u-sem-quebra { white-space: nowrap; }
+.u-atencao { color: var(--gold); }

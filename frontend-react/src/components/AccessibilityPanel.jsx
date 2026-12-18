@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
+import Icone from './Icone'
 
 const ZOOM_LEVELS = [100, 115, 130, 150]
 const ZOOM_KEY = 'apb_zoom'
@@ -107,7 +108,7 @@ export default function AccessibilityPanel() {
         aria-label={open ? 'Fechar painel de acessibilidade' : 'Abrir painel de acessibilidade'}
         title="Acessibilidade"
       >
-        <span aria-hidden="true">♿</span>
+        <Icone nome="acessibilidade" />
       </button>
 
       {/* painel */}
@@ -167,7 +168,7 @@ export default function AccessibilityPanel() {
 
           {!ttsSupport && (
             <div className="a11y-section">
-              <div className="a11y-label" style={{ opacity: 0.5 }}>Leitura em voz alta não suportada neste navegador</div>
+              <div className="a11y-label a11y-label--off">Leitura em voz alta não suportada neste navegador</div>
             </div>
           )}
         </div>

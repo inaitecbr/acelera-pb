@@ -35,7 +35,7 @@ export default function RankingPage() {
   const categorias = Object.fromEntries((EDICAO.categorias || []).map(c => [c.id, c]))
 
   return (
-    <div id="page-ranking" className="page on rk3d-page" style={{ position: 'relative' }}>
+    <div id="page-ranking" className="page on rk3d-page">
       <div className="rk-header rk3d-header">
         <div className="rk-header-top">
           <div>

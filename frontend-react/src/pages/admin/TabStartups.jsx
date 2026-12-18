@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { calcularPontos, nivelDe, nomeEstagio } from '../../lib/dados'
 import { novoId } from '../../lib/utils'
 import { Campo, Selecao, FotoInput, Cabecalho, salvarItem, removerItem } from './campos'
+import { useConfirmar } from './Confirmar'
 
 export const STARTUP_VAZIA = { name: '', area: '', stage: 1, foto: '', persona: '', valores: {}, ajuste: 0 }
 
@@ -43,7 +44,7 @@ function StartupForm({ inicial, edicao, onSalvar, onCancelar, showToast }) {
           showToast={showToast} dica="Ilustração em PNG com fundo transparente. Se existir, substitui a logo no pódio do top 3." />
       </div>
 
-      <h4 style={{ marginTop: '.5rem' }}>Pontuação</h4>
+      <h4 className="u-mt-05">Pontuação</h4>
       <p className="adm-sub">Informe o que a startup já fez em cada ação. Nas ações de quantidade, digite o número (ex.: aulas assistidas); nas de sim ou não, marque a caixa. O total e o nível são calculados automaticamente.</p>
       {edicao.criterios.length === 0 && (
         <p className="adm-dica">Nenhuma ação cadastrada. Crie as ações que valem pontos em <b>Regras de pontuação</b>.</p>
@@ -88,6 +89,7 @@ function StartupForm({ inicial, edicao, onSalvar, onCancelar, showToast }) {
 }
 
 export default function TabStartups({ dados, alterar, showToast }) {
+  const confirmar = useConfirmar()
   const [editando, setEditando] = useState(null)
   const { edicao } = dados
   const quantidades = edicao.criterios.filter(c => c.tipo === 'quantidade')
@@ -105,8 +107,8 @@ export default function TabStartups({ dados, alterar, showToast }) {
     alterar('startups', l => salvarItem(l, { ...s, valores: { ...s.valores, [c.id]: (Number(s.valores?.[c.id]) || 0) + 1 } }))
   }
 
-  function excluir(s) {
-    if (!window.confirm(`Excluir "${s.name}"?`)) return
+  async function excluir(s) {
+    if (!(await confirmar({ titulo: `Excluir “${s.name || 'startup sem nome'}”?`, mensagem: 'A startup e os pontos dela saem do ranking quando você publicar.', botao: 'Excluir', perigo: true }))) return
     alterar('startups', l => removerItem(l, s.id))
   }
 
@@ -132,23 +134,23 @@ export default function TabStartups({ dados, alterar, showToast }) {
             </tr>
           </thead>
           <tbody>
-            {lista.length === 0 && <tr><td colSpan={6 + quantidades.length} className="empty" style={{ padding: '1.5rem' }}>Nenhuma startup cadastrada.</td></tr>}
+            {lista.length === 0 && <tr><td colSpan={6 + quantidades.length} className="empty empty--tabela">Nenhuma startup cadastrada.</td></tr>}
             {lista.map(({ s, pts }, i) => {
               const lv = nivelDe(pts, edicao.niveis)
               return (
                 <tr key={s.id}>
-                  <td style={{ opacity: .5 }}>{i + 1}</td>
-                  <td className="td-n">{s.name}<div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 11, fontWeight: 400 }}>{s.area}</div></td>
-                  <td style={{ fontSize: 12 }}>{nomeEstagio(edicao, s.stage)}</td>
+                  <td className="u-fraco">{i + 1}</td>
+                  <td className="td-n">{s.name}<div className="td-sub">{s.area}</div></td>
+                  <td className="u-peq">{nomeEstagio(edicao, s.stage)}</td>
                   {quantidades.map(c => (
-                    <td key={c.id} style={{ whiteSpace: 'nowrap' }}>
+                    <td key={c.id} className="u-sem-quebra">
                       {Number(s.valores?.[c.id]) || 0}{' '}
                       <button className="ab" title={`Somar 1 em “${c.nome}”`} aria-label={`Somar 1 em ${c.nome} para ${s.name}`} onClick={() => somar(s, c)}>+1</button>
                     </td>
                   ))}
                   <td className="td-pt">{pts}</td>
                   <td><span className={`rlv ${lv.c}`}>{lv.n}</span></td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
+                  <td className="u-sem-quebra">
                     <button className="ab" onClick={() => setEditando(s)}>Editar</button>
                     <button className="ab del" onClick={() => excluir(s)}>Excluir</button>
                   </td>

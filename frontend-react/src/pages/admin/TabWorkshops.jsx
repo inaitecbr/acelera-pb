@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ordenarWorkshops, formatarData } from '../../lib/dados'
 import { novoId } from '../../lib/utils'
 import { Campo, FotoInput, Cabecalho, salvarItem, removerItem } from './campos'
+import { useConfirmar } from './Confirmar'
 
 function WorkshopForm({ inicial, mentores, onSalvar, onCancelar, showToast }) {
   const [w, setW] = useState(inicial)
@@ -50,6 +51,7 @@ function WorkshopForm({ inicial, mentores, onSalvar, onCancelar, showToast }) {
 }
 
 export default function TabWorkshops({ dados, alterar, showToast }) {
+  const confirmar = useConfirmar()
   const [editando, setEditando] = useState(null)
   const workshops = ordenarWorkshops(dados.workshops)
   const mentores = dados.mentores.filter(m => (m.programa || 'acelera') === 'acelera')
@@ -76,16 +78,16 @@ export default function TabWorkshops({ dados, alterar, showToast }) {
         <table className="atbl">
           <thead><tr><th>#</th><th>Data</th><th>Tema</th><th>Mentor</th><th></th></tr></thead>
           <tbody>
-            {workshops.length === 0 && <tr><td colSpan={5} className="empty" style={{ padding: '1.5rem' }}>Nenhum workshop cadastrado.</td></tr>}
+            {workshops.length === 0 && <tr><td colSpan={5} className="empty empty--tabela">Nenhum workshop cadastrado.</td></tr>}
             {workshops.map(w => (
               <tr key={w.id}>
-                <td style={{ opacity: .55, fontSize: 12 }}>{String(w.num).padStart(2, '0')}</td>
-                <td style={{ fontSize: 12 }}>{formatarData(w.data)}</td>
+                <td className="u-fraco u-peq">{String(w.num).padStart(2, '0')}</td>
+                <td className="u-peq">{formatarData(w.data)}</td>
                 <td className="td-n">{w.tema}</td>
-                <td>{w.nomeMentor || <span style={{ opacity: .4 }}>—</span>}</td>
-                <td style={{ whiteSpace: 'nowrap' }}>
+                <td>{w.nomeMentor || <span className="u-vazio">—</span>}</td>
+                <td className="u-sem-quebra">
                   <button className="ab" onClick={() => setEditando(w)}>Editar</button>
-                  <button className="ab del" onClick={() => window.confirm(`Remover "${w.tema}"?`) && alterar('workshops', l => removerItem(l, w.id))}>Excluir</button>
+                  <button className="ab del" onClick={async () => (await confirmar({ titulo: `Excluir o workshop “${w.tema || 'sem tema'}”?`, botao: 'Excluir', perigo: true })) && alterar('workshops', l => removerItem(l, w.id))}>Excluir</button>
                 </td>
               </tr>
             ))}

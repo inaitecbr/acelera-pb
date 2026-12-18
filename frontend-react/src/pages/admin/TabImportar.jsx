@@ -69,7 +69,7 @@ export default function TabImportar({ dados, alterar, showToast, irPara }) {
           <li>Copie (Ctrl+C) e cole aqui embaixo (Ctrl+V). Também dá para colar o conteúdo de um arquivo .csv.</li>
           <li>Confira de qual coluna vem cada ação, ajuste se precisar e clique em <b>Aplicar</b>. Depois é só publicar.</li>
         </ol>
-        <p className="adm-dica" style={{ marginBottom: '.75rem' }}>
+        <p className="adm-dica u-mb-075">
           As colunas são reconhecidas pelo título configurado em <b>Regras de pontuação → Coluna na planilha</b>.
           Para ações de sim ou não, vale “sim”, “x” ou um número maior que 0. Ações sem coluna e o bônus manual de cada startup são mantidos.
         </p>
@@ -80,7 +80,7 @@ export default function TabImportar({ dados, alterar, showToast, irPara }) {
       {tabela.length > 0 && (
         <div className="fc">
           <h4>De onde vem cada informação</h4>
-          <label className="adm-check" style={{ marginBottom: '.75rem' }}>
+          <label className="adm-check u-mb-075">
             <input type="checkbox" checked={temCabecalho} onChange={e => setTemCabecalho(e.target.checked)} />
             A primeira linha tem os títulos das colunas
           </label>
@@ -101,7 +101,7 @@ export default function TabImportar({ dados, alterar, showToast, irPara }) {
               </div>
             ))}
           </div>
-          {semNome && <p className="gate-err" style={{ display: 'block' }}>Escolha qual coluna tem o nome da startup.</p>}
+          {semNome && <p className="gate-err on">Escolha qual coluna tem o nome da startup.</p>}
           {criterios.filter(c => !mapa.includes(c.id)).length > 0 && (
             <p className="adm-dica">
               Sem coluna (valores atuais mantidos): {criterios.filter(c => !mapa.includes(c.id)).map(c => c.nome).join(', ')}.
@@ -126,9 +126,9 @@ export default function TabImportar({ dados, alterar, showToast, irPara }) {
                 {linhas.map((l, i) => (
                   <tr key={i}>
                     <td className="td-n">{l.nome}</td>
-                    <td>{l.atual ? l.atual.name : <span style={{ color: 'var(--gold)' }}>{criarNovas ? 'nova startup' : 'não encontrada (ignorada)'}</span>}</td>
+                    <td>{l.atual ? l.atual.name : <span className="u-atencao">{criarNovas ? 'nova startup' : 'não encontrada (ignorada)'}</span>}</td>
                     {mapeados.map(c => <td key={c.id}>{exibir(c, l.valores[c.id])}</td>)}
-                    <td style={{ opacity: .6 }}>{l.ptsAntes ?? '—'}</td>
+                    <td className="u-fraco">{l.ptsAntes ?? '—'}</td>
                     <td className="td-pt">{l.atual || criarNovas ? l.ptsDepois : '—'}</td>
                   </tr>
                 ))}
@@ -136,7 +136,7 @@ export default function TabImportar({ dados, alterar, showToast, irPara }) {
             </table>
           </div>
           {novas.length > 0 && (
-            <label className="adm-check" style={{ margin: '1rem 0' }}>
+            <label className="adm-check u-my-1">
               <input type="checkbox" checked={criarNovas} onChange={e => setCriarNovas(e.target.checked)} />
               Cadastrar as {novas.length} empresa(s) que ainda não estão no site
             </label>
