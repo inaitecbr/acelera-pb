@@ -1,9 +1,9 @@
 import MentorCard, { SecoesMentores } from '../components/MentorCard'
 import Rico from '../components/Rico'
-import { useDados, rotuloEdicao } from '../lib/dados'
+import { useDados } from '../lib/dados'
 
 export default function MentoriasPage() {
-  const { edicao, site, concluida, mentoresDoPrograma, t } = useDados()
+  const { site, ui, concluida, mentoresDoPrograma, t } = useDados()
   const tx = site.mentorias
   const mentores = mentoresDoPrograma('acelera')
   const disponiveis = mentores.filter(m => m.status === 'aberta')
@@ -22,11 +22,11 @@ export default function MentoriasPage() {
       <div className="ment-section">
         <div className="si">
           {mentores.length === 0 && (
-            <div className="ment-empty"><p>Os mentores desta edição serão anunciados em breve.</p></div>
+            <div className="ment-empty"><p>{t(ui.vazio.mentores)}</p></div>
           )}
           <div className="ment-grid">
             {(vitrine ? mentores : disponiveis).map(m => (
-              <MentorCard key={m.id} m={m} vitrine={vitrine} tagVitrine={`Mentor · ${rotuloEdicao(edicao)}`} />
+              <MentorCard key={m.id} m={m} vitrine={vitrine} />
             ))}
           </div>
         </div>

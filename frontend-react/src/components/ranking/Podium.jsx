@@ -1,9 +1,9 @@
-import { img } from '../../lib/dados'
+import { img, useDados } from '../../lib/dados'
 
 const CFG = {
-  1: { personaW: 198, personaH: 316, badge: '🥇 1º Lugar' },
-  2: { personaW: 200, personaH: 200, badge: '🥈 2º Lugar' },
-  3: { personaW: 250, personaH: 196, badge: '🥉 3º Lugar' },
+  1: { personaW: 198, personaH: 316, medalha: '🥇' },
+  2: { personaW: 200, personaH: 200, medalha: '🥈' },
+  3: { personaW: 250, personaH: 196, medalha: '🥉' },
 }
 
 const sc = (px) => `calc(var(--pod-scale, 1) * ${px}px)`
@@ -63,8 +63,9 @@ function Persona({ startup }) {
 }
 
 function PodCard({ startup, rank }) {
+  const { ui, t, pontos, nomeStartup } = useDados()
   const config = CFG[rank]
-  const pts = startup.pts || 0
+  const pts = pontos(startup.pts)
 
   // aparência por rank (teal/dark)
   const rankAccent = rank === 1 ? '#F5C842' : rank === 2 ? '#B0C8CC' : '#FA8400'
@@ -122,7 +123,7 @@ function PodCard({ startup, rank }) {
             textTransform: 'uppercase',
           }}
         >
-          {config.badge}
+          {config.medalha} {t(ui.ranking.podio[rank - 1] ?? `${rank}º`)}
         </div>
 
         <div
@@ -134,7 +135,7 @@ function PodCard({ startup, rank }) {
             marginTop: sc(2),
           }}
         >
-          {startup.name}
+          {nomeStartup(startup)}
         </div>
 
         <div
@@ -155,7 +156,7 @@ function PodCard({ startup, rank }) {
               marginLeft: sc(6),
             }}
           >
-            pts
+            {t(ui.ranking.pts)}
           </span>
         </div>
       </div>
@@ -216,17 +217,18 @@ function PodCard({ startup, rank }) {
 }
 
 export default function Podium({ top3 }) {
+  const { ui, t, pontos, nomeStartup } = useDados()
   if (!top3?.length) return null
 
   const order = top3.length >= 3 ? [2, 1, 3] : top3.length === 2 ? [2, 1] : [1]
 
   return (
-    <div className="rk3d-podium" id="podium-area" role="list" aria-label="Pódio - top 3 startups">
+    <div className="rk3d-podium" id="podium-area" role="list" aria-label={t(ui.ranking.titulo)}>
       {order.map((rank) => {
         const startup = top3[rank - 1]
         if (!startup) return null
         return (
-          <div key={startup.id} role="listitem" aria-label={`${rank}º lugar: ${startup.name}, ${startup.pts || 0} pontos`}>
+          <div key={startup.id} role="listitem" aria-label={`${t(ui.ranking.podio[rank - 1] ?? `${rank}º`)}: ${nomeStartup(startup)}, ${pontos(startup.pts)} ${t(ui.ranking.pts)}`}>
             <PodCard startup={startup} rank={rank} />
           </div>
         )

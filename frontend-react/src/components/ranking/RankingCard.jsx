@@ -6,7 +6,8 @@ export default function RankingCard({ startup, index, accentColor }) {
   const [open, setOpen] = useState(false)
   const pts = startup.pts || 0
   const maxPts = startup.maxPts || 0
-  const { edicao, nivel } = useDados()
+  const { edicao, nivel, ui, t, pontos, nomeStartup } = useDados()
+  const nome = nomeStartup(startup)
   const level = nivel(pts)
   const rank = index + 1
   const barPct = maxPts > 0 ? Math.max(Math.round((pts / maxPts) * 100), pts > 0 ? 4 : 0) : 0
@@ -17,7 +18,7 @@ export default function RankingCard({ startup, index, accentColor }) {
     <div
       className={`rrow rk3d-row${index === 0 ? ' rrow--first' : ''}${open ? ' expanded' : ''}`}
       role="listitem"
-      aria-label={`${rank}º lugar: ${startup.name}, ${pts} pontos, nível ${level.n}`}
+      aria-label={`${rank}º: ${nome}, ${pontos(pts)} ${t(ui.ranking.pts)}, ${t(ui.startups.nivel)} ${level.n}`}
     >
       <button
         type="button"
@@ -31,11 +32,11 @@ export default function RankingCard({ startup, index, accentColor }) {
 
         <div className="rk3d-avatar" style={{ background: `linear-gradient(135deg, ${accentColor}, #FA8400)` }}>
           {startup.foto && <img src={img(startup.foto)} alt="" />}
-          {!startup.foto && <span>{getInitials(startup.name)}</span>}
+          {!startup.foto && <span>{getInitials(nome)}</span>}
         </div>
 
         <div className="rk3d-info">
-          <div className="rk3d-name">{startup.name}</div>
+          <div className="rk3d-name">{nome}</div>
           <div className="rk3d-area">{startup.area}</div>
         </div>
 
@@ -45,7 +46,7 @@ export default function RankingCard({ startup, index, accentColor }) {
 
         <div className="rk3d-score">
           <div className="rk3d-pts" style={{ color: rank === 1 ? '#F5C842' : '#fff' }}>
-            {pts}
+            {pontos(pts)}
           </div>
           <div className="rk3d-level" style={{ color: level.cor }}>
             {level.n}
@@ -63,8 +64,8 @@ export default function RankingCard({ startup, index, accentColor }) {
         <div className="rk3d-detail-inner">
           <div className="rk3d-detail-box">
             <div className="rk3d-detail-head">
-              <span>Detalhamento da pontuação</span>
-              <span>= {pts} pts</span>
+              <span>{t(ui.ranking.detalhamento)}</span>
+              <span>= {pontos(pts)} {t(ui.ranking.pts)}</span>
             </div>
             {groups.map(g => (
               <div className="rk3d-cat" key={g.key}>
@@ -73,7 +74,7 @@ export default function RankingCard({ startup, index, accentColor }) {
                     <span className="rk3d-cat-dot" style={{ background: g.color, boxShadow: `0 0 8px ${g.color}` }} />
                     <span className="rk3d-cat-name" style={{ color: g.color }}>{g.key}</span>
                   </div>
-                  <span className="rk3d-cat-sub">{g.subtotal} pts</span>
+                  <span className="rk3d-cat-sub">{pontos(g.subtotal)} {t(ui.ranking.pts)}</span>
                 </div>
               </div>
             ))}

@@ -6,17 +6,17 @@ import { useDados } from '../lib/dados'
 // Página avulsa (sem menu do Acelera) com os mentores do programa Tecnova.
 // Acesso: /#tecnova  (ou /tecnova.html, que redireciona para cá)
 export default function MentoriasTecnovaPage() {
-  const { edicao, site, mentoresDoPrograma, t } = useDados()
+  const { site, ui, mentoresDoPrograma, t } = useDados()
   const tx = site.tecnova
-  const nome = edicao.tecnovaNome || 'Tecnova'
   const mentores = mentoresDoPrograma('tecnova')
   const disponiveis = mentores.filter(m => m.status === 'aberta')
 
+  const tituloAba = t(ui.tecnova.tituloAba)
   useEffect(() => {
     const prevTitle = document.title
-    document.title = `${nome} - Mentorias`
+    document.title = tituloAba
     return () => { document.title = prevTitle }
-  }, [nome])
+  }, [tituloAba])
 
   return (
     <div id="page-tecnova" className="tecnova-standalone">
@@ -26,7 +26,7 @@ export default function MentoriasTecnovaPage() {
 
       <main id="main-content" tabIndex={-1}>
         <div className="ment-hero">
-          <p className="sec-tag">{nome} · Mentorias</p>
+          <p className="sec-tag">{t(ui.tecnova.tag)}</p>
           <h1 className="ment-title">{t(tx.titulo1)}<br /><em>{t(tx.titulo2)}</em></h1>
           <p className="ment-sub"><Rico texto={t(tx.sub)} /></p>
         </div>

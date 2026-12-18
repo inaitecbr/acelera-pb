@@ -1,8 +1,20 @@
 import { useState, useEffect } from 'react'
 import { useDados, img } from '../lib/dados'
 
+// Itens do menu: o texto e se aparece vêm de site.interface.menu (aba Textos do admin).
+// `secao`: rola até uma seção da home em vez de trocar de página.
+const ITENS = [
+  { id: 'inicio', alvo: 'home' },
+  { id: 'programa', alvo: 'sobre', secao: true },
+  { id: 'cronograma', alvo: 'cronograma', secao: true },
+  { id: 'trilha', alvo: 'workshops', secao: true },
+  { id: 'ranking', alvo: 'ranking' },
+  { id: 'mentorias', alvo: 'mentorias' },
+]
+
 export default function Nav({ page, navigate }) {
-  const { edicao, site } = useDados()
+  const { edicao, site, ui, t } = useDados()
+  const menu = ui.menu
   const [open, setOpen] = useState(false)
   const [activeNav, setActiveNav] = useState(page)
 
@@ -43,7 +55,7 @@ export default function Nav({ page, navigate }) {
       <button
         className="nav-logo"
         onClick={e => go('home', e)}
-        aria-label={`${edicao.programa} — voltar ao início`}
+        aria-label={t(menu.voltarInicio)}
       >
         <img src={img(site.imagens?.logo || 'logo.png')} alt={edicao.programa} style={{ height: 46, width: 'auto', display: 'block' }} />
       </button>
@@ -54,31 +66,20 @@ export default function Nav({ page, navigate }) {
         role="menubar"
         aria-label="Menu principal"
       >
-        <a className={`nav-btn${activeNav === 'home' ? ' on' : ''}`} href="#home" onClick={e => go('home', e)} aria-current={activeNav === 'home' ? 'page' : undefined} role="menuitem">
-          Início
-        </a>
-        <a className={`nav-btn${activeNav === 'sobre' ? ' on' : ''}`} href="#sobre" onClick={e => { e.preventDefault(); goSection('home', 'sobre') }} role="menuitem">
-          Programa
-        </a>
-        <a className={`nav-btn${activeNav === 'cronograma' ? ' on' : ''}`} href="#cronograma" onClick={e => { e.preventDefault(); goSection('home', 'cronograma') }} role="menuitem">
-          Cronograma
-        </a>
-        <a className={`nav-btn${activeNav === 'workshops' ? ' on' : ''}`} href="#workshops" onClick={e => { e.preventDefault(); goSection('home', 'workshops') }} role="menuitem">
-          Trilha
-        </a>
-        <a className={`nav-btn${activeNav === 'ranking' ? ' on' : ''}`} href="#ranking" onClick={e => go('ranking', e)} aria-current={activeNav === 'ranking' ? 'page' : undefined} role="menuitem">
-          Ranking
-        </a>
-        <a className={`nav-btn${activeNav === 'mentorias' ? ' on' : ''}`} href="#mentorias" onClick={e => go('mentorias', e)} aria-current={activeNav === 'mentorias' ? 'page' : undefined} role="menuitem">
-          Mentorias
-        </a>
+        {ITENS.filter(it => menu[it.id]?.visivel !== false).map(it => (
+          <a key={it.id} className={`nav-btn${activeNav === it.alvo ? ' on' : ''}`} href={`#${it.alvo}`} role="menuitem"
+            aria-current={!it.secao && activeNav === it.alvo ? 'page' : undefined}
+            onClick={e => { e.preventDefault(); it.secao ? goSection('home', it.alvo) : go(it.alvo) }}>
+            {t(menu[it.id]?.texto)}
+          </a>
+        ))}
       </div>
 
       <button
         className={`nav-hamburger${open ? ' open' : ''}`}
         id="nav-hamburger"
         onClick={() => setOpen(o => !o)}
-        aria-label={open ? 'Fechar menu de navegação' : 'Abrir menu de navegação'}
+        aria-label={t(open ? menu.fechar : menu.abrir)}
         aria-expanded={open}
         aria-controls="nav-center"
       >

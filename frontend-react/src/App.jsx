@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, lazy, Suspense } from 'react'
-import { DadosContext, DADOS_PUBLICADOS, CHAVE_RASCUNHO, lerRascunho, derivar } from './lib/dados'
+import { DadosContext, DADOS_PUBLICADOS, CHAVE_RASCUNHO, lerRascunho, derivar, useDados } from './lib/dados'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
 import Toast, { useToast } from './components/Toast'
@@ -48,7 +48,7 @@ export default function App() {
     <DadosContext.Provider value={dados}>
       {PREVIA && (
         <div className="previa-aviso" role="status">
-          Pré-visualização do rascunho — ainda não publicado. As mudanças feitas no admin aparecem aqui na hora.
+          {dados.t(dados.ui.avisoPrevia)}
         </div>
       )}
       <Site />
@@ -57,6 +57,7 @@ export default function App() {
 }
 
 function Site() {
+  const dados = useDados()
   const [page, setPage] = useState(getInitialPage)
   const { msg, visible, showToast } = useToast()
 
@@ -86,7 +87,7 @@ function Site() {
   // `key={page}` limpa o erro quando a pessoa muda de página.
   return (
     <>
-      <a href="#main-content" className="skip-link">Ir para o conteúdo principal</a>
+      <a href="#main-content" className="skip-link">{dados.t(dados.ui.pularParaConteudo)}</a>
       <ErrorBoundary><Nav page={page} navigate={navigate} /></ErrorBoundary>
       <main id="main-content" tabIndex={-1}>
         {page === 'admin' ? (

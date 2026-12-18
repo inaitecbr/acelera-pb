@@ -1,17 +1,14 @@
 import { useEffect, useRef, useMemo } from 'react'
-import { useDados, rotuloEdicao, formatarData, diasAte, img, nomeEstagio } from '../lib/dados'
+import { useDados, diasAte, img, nomeEstagio } from '../lib/dados'
 import WorkshopsSection from '../components/WorkshopsSection'
 import Rico from '../components/Rico'
-
-const STATUS_ETAPA = { concluido: 'Concluído', andamento: 'Em andamento', pendente: 'Pendente' }
 
 export default function HomePage({ navigate }) {
   const heroRef = useRef(null)
   const glowRef = useRef(null)
   const spotRef = useRef(null)
-  const { edicao: EDICAO, site, startups, concluida, t, nivel } = useDados()
-  const edicao = rotuloEdicao(EDICAO)
-  const demoDay = formatarData(EDICAO.demoDay)
+  const { edicao: EDICAO, site, ui, startups, concluida, t, nivel, rotuloEdicao: edicao, data, pontos, nomeStartup } = useDados()
+  const demoDay = data(EDICAO.demoDay)
   const daysLeft = diasAte(EDICAO.demoDay)
   const anosInaitec = new Date().getFullYear() - EDICAO.anoFundacaoInaitec
 
@@ -83,23 +80,23 @@ export default function HomePage({ navigate }) {
           <Rico texto={t(concluida ? site.hero.subConcluida : site.hero.subAndamento)} />
         </p>
         <div className="hero-btns">
-          <button className="btn-p" onClick={() => navigate('ranking')}>{concluida ? 'Ver ranking final' : 'Ver ranking'}</button>
+          <button className="btn-p" onClick={() => navigate('ranking')}>{t(concluida ? ui.botoes.verRankingFinal : ui.botoes.verRanking)}</button>
           <button className="btn-o" onClick={() => document.getElementById('sobre')?.scrollIntoView({ behavior: 'smooth' })}>
-            Sobre o programa
+            {t(ui.botoes.sobre)}
           </button>
         </div>
         <dl className="hero-nums" aria-label="Números do programa">
           <div>
-            <dt className="hnum-l">Startups</dt>
+            <dt className="hnum-l">{t(ui.numeros.startups)}</dt>
             <dd className="hnum-v">{startups.length}</dd>
           </div>
           <div>
-            <dt className="hnum-l">{daysLeft === 0 ? 'Demo Day' : 'Dias para o Demoday'}</dt>
-            <dd className={`hnum-v${daysLeft === 0 ? ' hnum-v--date' : ''}`}>{daysLeft === 0 ? (EDICAO.demoDay ? demoDay : 'A definir') : daysLeft}</dd>
+            <dt className="hnum-l">{t(daysLeft === 0 ? ui.numeros.demoDay : ui.numeros.diasDemoDay)}</dt>
+            <dd className={`hnum-v${daysLeft === 0 ? ' hnum-v--date' : ''}`}>{daysLeft === 0 ? demoDay : daysLeft}</dd>
           </div>
           <div>
-            <dt className="hnum-l">Pontos lançados</dt>
-            <dd className="hnum-v">{totalPts}</dd>
+            <dt className="hnum-l">{t(ui.numeros.pontos)}</dt>
+            <dd className="hnum-v">{pontos(totalPts)}</dd>
           </div>
           <div>
             <dt className="hnum-l">{t(site.hero.rotuloAnos)}</dt>
@@ -138,7 +135,7 @@ export default function HomePage({ navigate }) {
                   title: etapa.titulo, sub: etapa.sub, date: etapa.data,
                   done: etapa.status === 'concluido', active: etapa.status === 'andamento', finish: i === todas.length - 1,
                 }
-                const state = STATUS_ETAPA[etapa.status] || 'Pendente'
+                const state = t(ui.statusEtapa[etapa.status] || ui.statusEtapa.pendente)
                 return (
                   <li key={i} className={`crono-h-item${step.done ? ' done' : ''}${step.active ? ' active' : ''}${step.finish ? ' finish' : ''}`}
                     aria-label={`${step.title}${step.sub ? ` — ${step.sub}` : ''}${step.date ? ` — ${step.date}` : ''}: ${state}`}>
@@ -163,7 +160,7 @@ export default function HomePage({ navigate }) {
           <h2 className="sec-h" id="startups-heading">{t(site.startups.titulo1)} <em>{t(site.startups.titulo2)}</em></h2>
           <div className="chips" id="startups-chips" role="list" aria-label="Startups participantes">
             {startups.length === 0 && (
-              <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: 14 }}>As startups desta edição serão anunciadas em breve.</p>
+              <p className="vazio-msg">{t(ui.vazio.startups)}</p>
             )}
             {startups.map((s) => {
               const lv = nivel(s.pts || 0)
@@ -175,10 +172,10 @@ export default function HomePage({ navigate }) {
                   onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate('ranking') } }}
                   role="listitem button"
                   tabIndex={0}
-                  aria-label={`${s.name}, ${s.area}, estágio ${nomeEstagio(EDICAO, s.stage)}, nível ${lv.n} — ver no ranking`}
+                  aria-label={`${nomeStartup(s)}${s.area ? `, ${s.area}` : ''}, ${t(ui.startups.estagio)} ${nomeEstagio(EDICAO, s.stage)}, ${t(ui.startups.nivel)} ${lv.n} — ${t(ui.startups.verNoRanking)}`}
                   style={{ cursor: 'pointer' }}
                 >
-                  <div className="chip-n">{s.name}</div>
+                  <div className="chip-n">{nomeStartup(s)}</div>
                   <div className="chip-a">{s.area}</div>
                   <span className={`chip-s st${((s.stage - 1) % 4 + 4) % 4 + 1}`} title={nomeEstagio(EDICAO, s.stage)}>Est. {s.stage}</span>
                 </div>

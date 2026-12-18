@@ -111,5 +111,127 @@
     ],
     "copyright": "© {anoAtual} {programa} — INAITEC · Instituto de Inovação do Ecossistema Pedra Branca",
     "credito": "Criado por **Equipe {programa}**"
+  },
+  "interface": {
+    "formatoEdicao": "{n} Edição",
+    "dataVazia": "a definir",
+    "semNome": "Startup sem nome",
+    "pularParaConteudo": "Ir para o conteúdo principal",
+    "avisoPrevia": "Pré-visualização do rascunho — ainda não publicado. As mudanças feitas no admin aparecem aqui na hora.",
+    "menu": {
+      "inicio": {
+        "texto": "Início",
+        "visivel": true
+      },
+      "programa": {
+        "texto": "Como funciona",
+        "visivel": true
+      },
+      "cronograma": {
+        "texto": "Cronograma",
+        "visivel": true
+      },
+      "trilha": {
+        "texto": "Trilha",
+        "visivel": true
+      },
+      "ranking": {
+        "texto": "Ranking",
+        "visivel": true
+      },
+      "mentorias": {
+        "texto": "Mentorias",
+        "visivel": true
+      },
+      "abrir": "Abrir menu de navegação",
+      "fechar": "Fechar menu de navegação",
+      "voltarInicio": "{programa} — voltar ao início"
+    },
+    "numeros": {
+      "startups": "Startups",
+      "diasDemoDay": "Dias até o Demo Day",
+      "demoDay": "Demo Day",
+      "pontos": "Pontos somados"
+    },
+    "botoes": {
+      "verRanking": "Ver ranking",
+      "verRankingFinal": "Ver ranking final",
+      "sobre": "Como funciona"
+    },
+    "statusEtapa": {
+      "concluido": "Concluído",
+      "andamento": "Em andamento",
+      "pendente": "Pendente"
+    },
+    "startups": {
+      "verNoRanking": "ver no ranking",
+      "estagio": "estágio",
+      "nivel": "nível"
+    },
+    "ranking": {
+      "titulo": "Ranking",
+      "atualizadoEm": "Pontuação atualizada em {data}",
+      "resultadoFinal": "Resultado final",
+      "classificacao": "Classificação completa",
+      "umaStartup": "1 startup",
+      "variasStartups": "{qtd} startups",
+      "detalhamento": "Detalhamento da pontuação",
+      "pts": "pts",
+      "podio": [
+        "1º lugar",
+        "2º lugar",
+        "3º lugar"
+      ]
+    },
+    "vazio": {
+      "startups": "As startups da {n} edição aparecem aqui assim que forem confirmadas.",
+      "ranking": "O ranking abre quando as startups da {n} edição forem confirmadas.",
+      "mentores": "Os mentores da {n} edição aparecem aqui assim que forem confirmados."
+    },
+    "workshops": {
+      "colunas": {
+        "num": "#",
+        "data": "Data",
+        "tema": "Tema",
+        "mentor": "Mentor",
+        "status": "Status"
+      },
+      "status": {
+        "realizado": "Realizado",
+        "hoje": "Hoje",
+        "proximo": "Próximo",
+        "emBreve": "Em breve"
+      },
+      "prefixoMentor": "Mentor"
+    },
+    "mentores": {
+      "status": {
+        "aberta": "Agenda aberta",
+        "em_breve": "Em breve",
+        "fechada": "Fechada"
+      },
+      "secaoEmBreve": "Em breve",
+      "secaoEncerrada": "Agenda encerrada",
+      "tagVitrine": "Mentor · {edicao}",
+      "agendar": "Agendar horário →",
+      "agendarAria": "Agendar mentoria com {nome}"
+    },
+    "tecnova": {
+      "tituloAba": "{tecnova} — Mentorias",
+      "tag": "{tecnova} · Mentorias"
+    },
+    "rodape": {
+      "colunaPrograma": "Programa",
+      "linkRanking": "Ranking das startups",
+      "linkTrilha": "Trilha formativa",
+      "linkMentorias": "Mentorias",
+      "demoDay": "Demo Day · {demoDay}",
+      "colunaSobre": "Sobre",
+      "linkPrograma": "Como funciona",
+      "linkCronograma": "Cronograma",
+      "edicao": "{edicao} · {ano}",
+      "ariaLinkedin": "LinkedIn",
+      "ariaInstagram": "Instagram"
+    }
   }
 }

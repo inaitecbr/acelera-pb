@@ -51,7 +51,62 @@ const DESCRICOES = {
   'rodape.tituloLinks': 'Título da última coluna de links do rodapé.',
   'rodape.copyright': 'Linha de direitos no fim da página. {anoAtual} vira o ano de hoje.',
   'rodape.credito': 'Assinatura no canto inferior direito.',
+  // Interface
+  'interface.formatoEdicao': 'Como o número da edição aparece em todo o site. {n} vira “6ª”.',
+  'interface.dataVazia': 'Texto no lugar de uma data que ainda não foi preenchida (Demo Day, workshops).',
+  'interface.semNome': 'Aparece se uma startup for salva sem nome.',
+  'interface.pularParaConteudo': 'Link escondido para quem navega pelo teclado ou leitor de tela.',
+  'interface.avisoPrevia': 'Faixa no topo da pré-visualização do admin.',
+  'interface.menu.abrir': 'Lido por leitores de tela no botão do menu do celular.',
+  'interface.menu.fechar': 'Lido por leitores de tela no botão do menu do celular, quando aberto.',
+  'interface.menu.voltarInicio': 'Lido por leitores de tela no logo do menu.',
+  'interface.numeros.startups': 'Legenda do 1º número do topo da home.',
+  'interface.numeros.diasDemoDay': 'Legenda do 2º número enquanto falta tempo para o Demo Day.',
+  'interface.numeros.demoDay': 'Legenda do 2º número no dia do Demo Day e depois dele (mostra a data).',
+  'interface.numeros.pontos': 'Legenda do 3º número: soma dos pontos de todas as startups.',
+  'interface.botoes.verRanking': 'Botão do topo da home, edição em andamento.',
+  'interface.botoes.verRankingFinal': 'Botão do topo da home, edição concluída.',
+  'interface.botoes.sobre': 'Segundo botão do topo da home (rola até “Como funciona”).',
+  'interface.ranking.titulo': 'Primeira palavra do título da página Ranking.',
+  'interface.ranking.atualizadoEm': 'Selo no topo do ranking. {data} vira a data.',
+  'interface.ranking.resultadoFinal': 'Selo no topo do ranking quando a edição está concluída.',
+  'interface.ranking.classificacao': 'Título acima da lista completa.',
+  'interface.ranking.umaStartup': 'Contagem quando há uma startup.',
+  'interface.ranking.variasStartups': 'Contagem com várias startups. {qtd} vira o número.',
+  'interface.ranking.detalhamento': 'Título do quadro que abre ao clicar numa startup.',
+  'interface.ranking.pts': 'Abreviação de pontos, ao lado dos números.',
+  'interface.vazio.startups': 'Home, no lugar da lista de empresas, quando ainda não há startups.',
+  'interface.vazio.ranking': 'Página Ranking, quando ainda não há startups.',
+  'interface.vazio.mentores': 'Página Mentorias, quando ainda não há mentores.',
+  'interface.mentores.agendar': 'Botão do card do mentor com agenda aberta.',
+  'interface.mentores.agendarAria': 'Lido por leitores de tela no botão. {nome} vira o nome do mentor.',
+  'interface.mentores.tagVitrine': 'Etiqueta dos cards quando nenhuma agenda está aberta. {edicao} vira “6ª Edição”.',
+  'interface.mentores.secaoEmBreve': 'Título da seção de mentores com agenda “em breve”.',
+  'interface.mentores.secaoEncerrada': 'Título da seção de mentores com agenda fechada.',
+  'interface.workshops.prefixoMentor': 'Antes da especialidade, no perfil que abre ao clicar no workshop.',
+  'interface.tecnova.tituloAba': 'Nome da aba do navegador na página Tecnova.',
+  'interface.tecnova.tag': 'Texto pequeno acima do título da página Tecnova.',
+  'interface.rodape.demoDay': 'Linha fixa na coluna Programa do rodapé.',
+  'interface.rodape.edicao': 'Linha fixa na coluna Sobre do rodapé.',
+  'interface.rodape.ariaLinkedin': 'Lido por leitores de tela no ícone do LinkedIn.',
+  'interface.rodape.ariaInstagram': 'Lido por leitores de tela no ícone do Instagram.',
 }
+
+/** Lê um valor por caminho: ler(site, 'interface.menu.inicio.texto'). */
+const ler = (obj, caminho) => caminho.split('.').reduce((o, k) => o?.[k], obj)
+
+/** Devolve uma cópia de `obj` com o valor trocado no caminho (cria os objetos que faltarem). */
+function gravarEm(obj, [k, ...resto], valor) {
+  const atual = Array.isArray(obj) ? [...obj] : { ...obj }
+  atual[k] = resto.length ? gravarEm(obj?.[k] ?? {}, resto, valor) : valor
+  return atual
+}
+
+/** Itens do menu, na ordem em que aparecem no site. */
+const ITENS_MENU = [
+  ['inicio', 'Início'], ['programa', 'Como funciona (rola até a seção “Sobre”)'], ['cronograma', 'Cronograma'],
+  ['trilha', 'Trilha (workshops)'], ['ranking', 'Ranking'], ['mentorias', 'Mentorias'],
+]
 
 /** Grupo recolhível de campos. */
 function Grupo({ titulo, descricao, aberto = false, children }) {
@@ -101,6 +156,11 @@ export default function TabTextos({ dados, alterar, showToast }) {
     <Campo label={label} valor={site[secao]?.[campo]} onChange={set(secao, campo)} dica={DESCRICOES[`${secao}.${campo}`]} {...extra} />
   )
   const area = { tipo: 'textarea' }
+  // Campo ligado a um caminho dentro de site, ex.: 'interface.botoes.verRanking'
+  const setCaminho = caminho => valor => alterar('site', s => gravarEm(s, caminho.split('.'), valor))
+  const CI = (caminho, label, extra = {}) => (
+    <Campo label={label} valor={ler(site, caminho)} onChange={setCaminho(caminho)} dica={DESCRICOES[caminho]} {...extra} />
+  )
 
   return (
     <div className="asec on">
@@ -222,6 +282,129 @@ export default function TabTextos({ dados, alterar, showToast }) {
         </div>
         {C('tecnova', 'sub', 'Texto', area)}
         {C('tecnova', 'vazio', 'Mensagem quando não há agenda aberta')}
+      </Grupo>
+
+      <Grupo titulo="Interface (menu, botões, mensagens)"
+        descricao="Textos curtos que se repetem pelo site: itens do menu, números do topo, botões, mensagens de lista vazia, selos e rótulos. Também dá para esconder itens do menu.">
+        <span className="fl">Menu</span>
+        <small className="adm-desc">Texto de cada item e se ele aparece. Itens que levam a uma seção vazia (ex.: Trilha sem workshops) somem sozinhos.</small>
+        {ITENS_MENU.map(([id, nome]) => (
+          <div className="adm-menu-item" key={id}>
+            <Campo label={nome} valor={ler(site, `interface.menu.${id}.texto`)} onChange={setCaminho(`interface.menu.${id}.texto`)} />
+            <label className="adm-check">
+              <input type="checkbox" checked={ler(site, `interface.menu.${id}.visivel`) !== false}
+                onChange={e => setCaminho(`interface.menu.${id}.visivel`)(e.target.checked)} />
+              Aparece no menu
+            </label>
+          </div>
+        ))}
+        <div className="frow f3">
+          {CI('interface.menu.voltarInicio', 'Logo do menu (leitor de tela)')}
+          {CI('interface.menu.abrir', 'Abrir menu (leitor de tela)')}
+          {CI('interface.menu.fechar', 'Fechar menu (leitor de tela)')}
+        </div>
+
+        <span className="fl">Topo da home</span>
+        <div className="frow f2">
+          {CI('interface.numeros.startups', 'Número 1')}
+          {CI('interface.numeros.pontos', 'Número 3')}
+          {CI('interface.numeros.diasDemoDay', 'Número 2 — antes do Demo Day')}
+          {CI('interface.numeros.demoDay', 'Número 2 — no dia e depois')}
+          {CI('interface.botoes.verRanking', 'Botão do ranking — em andamento')}
+          {CI('interface.botoes.verRankingFinal', 'Botão do ranking — concluída')}
+        </div>
+        {CI('interface.botoes.sobre', 'Botão “Sobre”')}
+
+        <span className="fl">Situação das etapas do cronograma</span>
+        <small className="adm-desc">Lidas por leitores de tela em cada etapa da linha do tempo.</small>
+        <div className="frow f3">
+          {CI('interface.statusEtapa.pendente', 'Pendente')}
+          {CI('interface.statusEtapa.andamento', 'Em andamento')}
+          {CI('interface.statusEtapa.concluido', 'Concluída')}
+        </div>
+        <div className="frow f3">
+          {CI('interface.startups.estagio', 'Palavra “estágio” (leitor de tela)')}
+          {CI('interface.startups.nivel', 'Palavra “nível” (leitor de tela)')}
+          {CI('interface.startups.verNoRanking', '“ver no ranking” (leitor de tela)')}
+        </div>
+
+        <span className="fl">Ranking</span>
+        <div className="frow f3">
+          {CI('interface.ranking.titulo', 'Título')}
+          {CI('interface.ranking.atualizadoEm', 'Selo “atualizado em”')}
+          {CI('interface.ranking.resultadoFinal', 'Selo de resultado final')}
+          {CI('interface.ranking.classificacao', 'Título da lista')}
+          {CI('interface.ranking.umaStartup', 'Contagem (uma)')}
+          {CI('interface.ranking.variasStartups', 'Contagem (várias)')}
+          {CI('interface.ranking.detalhamento', 'Título do detalhamento')}
+          {CI('interface.ranking.pts', 'Abreviação de pontos')}
+        </div>
+        <div className="frow f3">
+          {CI('interface.ranking.podio.0', 'Pódio — 1º')}
+          {CI('interface.ranking.podio.1', 'Pódio — 2º')}
+          {CI('interface.ranking.podio.2', 'Pódio — 3º')}
+        </div>
+
+        <span className="fl">Listas vazias</span>
+        {CI('interface.vazio.startups', 'Home sem startups', area)}
+        {CI('interface.vazio.ranking', 'Ranking sem startups', area)}
+        {CI('interface.vazio.mentores', 'Mentorias sem mentores', area)}
+
+        <span className="fl">Workshops</span>
+        <div className="frow f3">
+          {CI('interface.workshops.colunas.num', 'Coluna nº')}
+          {CI('interface.workshops.colunas.data', 'Coluna data')}
+          {CI('interface.workshops.colunas.tema', 'Coluna tema')}
+          {CI('interface.workshops.colunas.mentor', 'Coluna mentor')}
+          {CI('interface.workshops.colunas.status', 'Coluna situação')}
+          {CI('interface.workshops.prefixoMentor', 'Rótulo do mentor')}
+          {CI('interface.workshops.status.realizado', 'Situação: realizado')}
+          {CI('interface.workshops.status.hoje', 'Situação: hoje')}
+          {CI('interface.workshops.status.proximo', 'Situação: próximo')}
+          {CI('interface.workshops.status.emBreve', 'Situação: depois do próximo')}
+        </div>
+
+        <span className="fl">Mentores</span>
+        <div className="frow f3">
+          {CI('interface.mentores.status.aberta', 'Etiqueta: agenda aberta')}
+          {CI('interface.mentores.status.em_breve', 'Etiqueta: em breve')}
+          {CI('interface.mentores.status.fechada', 'Etiqueta: fechada')}
+          {CI('interface.mentores.agendar', 'Botão de agendar')}
+          {CI('interface.mentores.agendarAria', 'Botão de agendar (leitor de tela)')}
+          {CI('interface.mentores.tagVitrine', 'Etiqueta sem agenda aberta')}
+          {CI('interface.mentores.secaoEmBreve', 'Seção “em breve”')}
+          {CI('interface.mentores.secaoEncerrada', 'Seção “encerrada”')}
+        </div>
+        <div className="frow f2">
+          {CI('interface.tecnova.tituloAba', 'Tecnova: título da aba')}
+          {CI('interface.tecnova.tag', 'Tecnova: etiqueta')}
+        </div>
+
+        <span className="fl">Rodapé</span>
+        <div className="frow f3">
+          {CI('interface.rodape.colunaPrograma', 'Coluna 1: título')}
+          {CI('interface.rodape.linkRanking', 'Coluna 1: link do ranking')}
+          {CI('interface.rodape.linkTrilha', 'Coluna 1: link da trilha')}
+          {CI('interface.rodape.linkMentorias', 'Coluna 1: link de mentorias')}
+          {CI('interface.rodape.demoDay', 'Coluna 1: linha do Demo Day')}
+          {CI('interface.rodape.colunaSobre', 'Coluna 2: título')}
+          {CI('interface.rodape.linkPrograma', 'Coluna 2: link “como funciona”')}
+          {CI('interface.rodape.linkCronograma', 'Coluna 2: link do cronograma')}
+          {CI('interface.rodape.edicao', 'Coluna 2: linha da edição')}
+          {CI('interface.rodape.ariaLinkedin', 'Ícone LinkedIn (leitor de tela)')}
+          {CI('interface.rodape.ariaInstagram', 'Ícone Instagram (leitor de tela)')}
+        </div>
+
+        <span className="fl">Geral</span>
+        <div className="frow f3">
+          {CI('interface.formatoEdicao', 'Formato da edição')}
+          {CI('interface.dataVazia', 'Data não preenchida')}
+          {CI('interface.semNome', 'Startup sem nome')}
+        </div>
+        <div className="frow f2">
+          {CI('interface.pularParaConteudo', 'Pular para o conteúdo')}
+          {CI('interface.avisoPrevia', 'Aviso da pré-visualização')}
+        </div>
       </Grupo>
 
       <Grupo titulo="Rodapé" descricao="Parte de baixo de todas as páginas: descrição, endereço, redes sociais e links.">

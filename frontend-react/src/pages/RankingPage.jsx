@@ -1,13 +1,11 @@
 import { useMemo } from 'react'
 import { RKPAL } from '../lib/utils'
-import { useDados, rotuloEdicao, formatarData } from '../lib/dados'
+import { useDados } from '../lib/dados'
 import Podium from '../components/ranking/Podium'
 import RankingCard from '../components/ranking/RankingCard'
 
 export default function RankingPage() {
-  const { edicao: EDICAO, site, startups, concluida: CONCLUIDA, t } = useDados()
-  const loading = false
-  const edicao = rotuloEdicao(EDICAO)
+  const { edicao: EDICAO, site, ui, startups, concluida: CONCLUIDA, t, data, rotuloEdicao: edicao, contarStartups } = useDados()
   const atualizado = EDICAO.atualizadoEm ? new Date(EDICAO.atualizadoEm).toLocaleDateString('pt-BR') : ''
 
   const maxPts = startups[0]?.pts || 0
@@ -23,18 +21,18 @@ export default function RankingPage() {
         <div className="rk-header-top">
           <div>
             <div className="rk-eyebrow" aria-hidden="true">{EDICAO.programa} · {edicao}</div>
-            <h1 className="rk-title">Ranking <em>{t(CONCLUIDA ? site.ranking.tituloConcluida : site.ranking.tituloAndamento)}</em></h1>
+            <h1 className="rk-title">{t(ui.ranking.titulo)} <em>{t(CONCLUIDA ? site.ranking.tituloConcluida : site.ranking.tituloAndamento)}</em></h1>
           </div>
           <div
             className="live"
             role="status"
             aria-live="polite"
             aria-label={CONCLUIDA
-              ? `Resultado final da ${edicao.toLowerCase()}, Demo Day em ${formatarData(EDICAO.demoDay)}`
-              : `Ranking atualizado em ${atualizado}`}
+              ? `${t(ui.ranking.resultadoFinal)} · ${edicao} · ${t(ui.numeros.demoDay)} ${data(EDICAO.demoDay)}`
+              : t(ui.ranking.atualizadoEm, { data: atualizado })}
           >
             {!CONCLUIDA && <span className="live-d" aria-hidden="true" />}
-            {CONCLUIDA ? 'Resultado final' : `Atualizado em ${atualizado}`}
+            {CONCLUIDA ? t(ui.ranking.resultadoFinal) : t(ui.ranking.atualizadoEm, { data: atualizado })}
           </div>
         </div>
       </div>
@@ -43,27 +41,15 @@ export default function RankingPage() {
         <Podium top3={top3} />
 
         <div className="rk3d-list-head">
-          <div>Classificação completa</div>
-          <span>{loading ? '...' : `${startups.length} startups`}</span>
+          <div>{t(ui.ranking.classificacao)}</div>
+          <span>{contarStartups(startups.length)}</span>
         </div>
 
-        <div
-          className="race rk3d-list"
-          id="race-area"
-          role="list"
-          aria-label="Ranking completo de startups"
-          aria-live="polite"
-          aria-busy={loading}
-        >
-          {loading && (
-            <div className="empty" role="status" style={{ padding: '2rem', textAlign: 'center' }}>
-              Carregando ranking...
-            </div>
+        <div className="race rk3d-list" id="race-area" role="list" aria-label={t(ui.ranking.classificacao)}>
+          {startups.length === 0 && (
+            <div className="empty" role="status">{t(ui.vazio.ranking)}</div>
           )}
-          {!loading && startups.length === 0 && (
-            <div className="empty" role="status">Nenhuma startup cadastrada ainda.</div>
-          )}
-          {!loading && startupsWithMax.map((startup, index) => (
+          {startupsWithMax.map((startup, index) => (
             <RankingCard
               key={startup.id}
               startup={startup}

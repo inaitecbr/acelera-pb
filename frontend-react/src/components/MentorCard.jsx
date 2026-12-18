@@ -1,15 +1,17 @@
 import { getInitials } from '../lib/utils'
-import { img } from '../lib/dados'
+import { img, useDados } from '../lib/dados'
 
+// Opções do admin (o texto que aparece no site vem de site.interface.mentores.status).
 export const STATUS_MENTOR = [
   { value: 'aberta',   label: 'Agenda aberta' },
   { value: 'em_breve', label: 'Em breve' },
   { value: 'fechada',  label: 'Fechada' },
 ]
-const TAG_LABEL = Object.fromEntries(STATUS_MENTOR.map(s => [s.value, s.label]))
 
 /** `vitrine`: mostra o mentor sem status de agenda (ex.: edição encerrada). */
-export default function MentorCard({ m, vitrine = false, tagVitrine = 'Mentor' }) {
+export default function MentorCard({ m, vitrine = false }) {
+  const { ui, t } = useDados()
+  const tm = ui.mentores
   const inactive = !vitrine && m.status !== 'aberta'
   return (
     <div className={`ment-card${inactive ? ' ment-card--soon' : ''}`}>
@@ -22,7 +24,7 @@ export default function MentorCard({ m, vitrine = false, tagVitrine = 'Mentor' }
         </div>
         <div className="ment-info">
           <span className={`ment-tag${inactive ? ' ment-tag--soon' : ''}`}>
-            {vitrine ? tagVitrine : (TAG_LABEL[m.status] ?? 'Em breve')}
+            {t(vitrine ? tm.tagVitrine : (tm.status[m.status] ?? tm.status.em_breve))}
           </span>
           <h2 className="ment-nome">{m.nome}</h2>
           {m.especialidade && <p className="ment-esp">{m.especialidade}</p>}
@@ -37,9 +39,9 @@ export default function MentorCard({ m, vitrine = false, tagVitrine = 'Mentor' }
           href={m.calendarUrl}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`Agendar mentoria com ${m.nome}`}
+          aria-label={t(tm.agendarAria, { nome: m.nome })}
         >
-          Agendar horário →
+          {t(tm.agendar)}
         </a>
       )}
     </div>
@@ -48,9 +50,10 @@ export default function MentorCard({ m, vitrine = false, tagVitrine = 'Mentor' }
 
 /** Seções "Em breve" e "Agenda encerrada" abaixo da lista principal. */
 export function SecoesMentores({ mentores }) {
+  const { ui, t } = useDados()
   const grupos = [
-    { titulo: 'Em breve', lista: mentores.filter(m => m.status === 'em_breve') },
-    { titulo: 'Agenda encerrada', lista: mentores.filter(m => m.status === 'fechada') },
+    { titulo: t(ui.mentores.secaoEmBreve), lista: mentores.filter(m => m.status === 'em_breve') },
+    { titulo: t(ui.mentores.secaoEncerrada), lista: mentores.filter(m => m.status === 'fechada') },
   ]
   return grupos.filter(g => g.lista.length > 0).map(g => (
     <div className="ment-section ment-section--dim" key={g.titulo}>

@@ -82,8 +82,11 @@ export function diasAte(iso) {
   return Math.max(0, Math.ceil(diff / 86400000))
 }
 
-/** "5ª Edição" */
+/** "5ª Edição" (formato fixo, usado no admin; o site usa `dados.rotuloEdicao`, editável). */
 export const rotuloEdicao = ed => `${ed.edicao}ª Edição`
+
+/** Pontos no formato brasileiro: 1500 -> "1.500". */
+export const formatarPontos = n => (Number(n) || 0).toLocaleString('pt-BR')
 
 /** Caminhos de imagem são relativos ("fotos/x.jpg"); fotos novas no admin são data: URLs. */
 export function img(src) {
@@ -96,6 +99,7 @@ export function img(src) {
 export const MARCADORES = [
   ['{programa}', 'nome do programa'],
   ['{n}', 'número da edição (ex.: 5ª)'],
+  ['{edicao}', 'rótulo da edição (ex.: 5ª Edição)'],
   ['{ano}', 'ano da edição'],
   ['{demoDay}', 'data do Demo Day'],
   ['{workshops}', 'quantidade de workshops'],
@@ -113,27 +117,48 @@ export function derivar(bruto) {
   const site = raw.site // já mesclado com src/padroes/site.json em completarDados
   const niveis = edicao.niveis?.length ? edicao.niveis : NIVEIS_PADRAO
   const workshops = ordenarWorkshops(raw.workshops)
+  const ui = site.interface
+  const n = `${edicao.edicao}ª`
   const valores = {
     '{programa}': edicao.programa,
-    '{n}': `${edicao.edicao}ª`,
+    '{n}': n,
     '{ano}': edicao.ano,
-    '{demoDay}': formatarData(edicao.demoDay),
+    '{demoDay}': edicao.demoDay ? formatarData(edicao.demoDay) : ui.dataVazia,
     '{workshops}': workshops.length,
-    '{niveis}': [...niveis].sort((a, b) => a.min - b.min).map(n => n.nome).join(' → '),
+    '{niveis}': [...niveis].sort((a, b) => a.min - b.min).map(nv => nv.nome).join(' → '),
     '{tecnova}': edicao.tecnovaNome || 'Tecnova',
     '{anoAtual}': new Date().getFullYear(),
   }
+  valores['{edicao}'] = String(ui.formatoEdicao).replace('{n}', n)
+
+  /** Texto com os marcadores {..} trocados. `extra` acrescenta marcadores do lugar, ex.: { data: '12/03' } -> {data}. */
+  const t = (texto, extra = {}) => String(texto ?? '').replace(/\{\w+\}/g, m => {
+    const k = m.slice(1, -1)
+    if (k in extra) return extra[k]
+    return m in valores ? valores[m] : m
+  })
+
   return {
     edicao,
     site,
+    /** Textos da interface (menu, botões, mensagens): site.interface, editáveis no admin. */
+    ui,
     concluida: edicao.status === 'concluida',
     startups: ordenarStartups(raw.startups, edicao),
     workshops,
     mentores: raw.mentores,
     mentoresDoPrograma: (programa = 'acelera') => raw.mentores.filter(m => (m.programa || 'acelera') === programa),
-    /** Texto com os marcadores {..} trocados pelos valores da edição. */
-    t: texto => String(texto ?? '').replace(/\{\w+\}/g, m => (m in valores ? valores[m] : m)),
+    t,
     nivel: pts => nivelDe(pts, niveis),
+    /** "6ª Edição", no formato definido em interface.formatoEdicao. */
+    rotuloEdicao: valores['{edicao}'],
+    /** Data dd/mm/aaaa (ou dd/mm); sem data, o texto de interface.dataVazia. */
+    data: (iso, curto = false) => (iso ? formatarData(iso, curto) : t(ui.dataVazia)),
+    pontos: formatarPontos,
+    /** Nome da startup; sem nome, o texto de interface.semNome (o dado não é alterado). */
+    nomeStartup: s => (s?.name || '').trim() || t(ui.semNome),
+    /** "1 startup" / "12 startups". */
+    contarStartups: qtd => t(qtd === 1 ? ui.ranking.umaStartup : ui.ranking.variasStartups, { qtd: formatarPontos(qtd) }),
   }
 }
 
