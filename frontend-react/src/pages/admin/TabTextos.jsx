@@ -4,6 +4,7 @@ import SITE_PADRAO from '../../padroes/site.json'
 
 const TEMA_PADRAO = SITE_PADRAO.tema
 import { Campo, FotoInput } from './campos'
+import { erroDeLink } from '../../lib/links'
 
 // O que cada texto é e onde aparece no site (mostrado abaixo do nome do campo).
 const DESCRICOES = {
@@ -168,8 +169,9 @@ function ListaEditavel({ itens, campos, novo, onChange, rotuloNovo }) {
       {itens.map((item, i) => (
         <div className="adm-item" key={i}>
           <div className="adm-item-campos">
-            {campos.map(([k, label, tipo, dica]) => (
-              <Campo key={k} label={label} tipo={tipo || 'text'} dica={dica} valor={item[k]} onChange={v => set(i, k, v)} />
+            {campos.map(([k, label, tipo, dica, validar]) => (
+              <Campo key={k} label={label} tipo={tipo || 'text'} dica={dica} valor={item[k]} onChange={v => set(i, k, v)}
+                erro={validar?.(item[k])} />
             ))}
           </div>
           <span className="adm-etapa-btns">
@@ -490,13 +492,14 @@ export default function TabTextos({ dados, alterar, showToast }) {
         {C('rodape', 'descricao', 'Descrição', area)}
         <div className="frow f3">
           {C('rodape', 'local', 'Endereço / local')}
-          {C('rodape', 'linkedin', 'Link do LinkedIn')}
-          {C('rodape', 'instagram', 'Link do Instagram')}
+          {C('rodape', 'linkedin', 'Link do LinkedIn', { erro: erroDeLink(site.rodape?.linkedin) })}
+          {C('rodape', 'instagram', 'Link do Instagram', { erro: erroDeLink(site.rodape?.instagram) })}
         </div>
         {C('rodape', 'tituloLinks', 'Título da coluna de links')}
         <ListaEditavel
           itens={site.rodape.links}
-          campos={[['texto', 'Texto', null, 'O que aparece no rodapé'], ['url', 'Endereço', null, 'https://... para sites, mailto:... para e-mail']]}
+          campos={[['texto', 'Texto', null, 'O que aparece no rodapé'],
+            ['url', 'Endereço', null, 'https://... para sites, mailto:... para e-mail', v => erroDeLink(v, { email: true, opcional: false })]]}
           novo={{ texto: '', url: 'https://' }}
           rotuloNovo="+ Link"
           onChange={v => set('rodape', 'links')(v)}

@@ -15,6 +15,8 @@ const ITENS = [
 export default function Nav({ page, navigate }) {
   const { edicao, site, ui, t } = useDados()
   const menu = ui.menu
+  // Item cujo destino não existe some sozinho (a home não mostra o cronograma sem etapas).
+  const existe = { cronograma: edicao.cronograma.length > 0 }
   const [open, setOpen] = useState(false)
   const [activeNav, setActiveNav] = useState(page)
 
@@ -66,7 +68,7 @@ export default function Nav({ page, navigate }) {
         role="menubar"
         aria-label="Menu principal"
       >
-        {ITENS.filter(it => menu[it.id]?.visivel !== false).map(it => (
+        {ITENS.filter(it => menu[it.id]?.visivel !== false && existe[it.id] !== false).map(it => (
           <a key={it.id} className={`nav-btn${activeNav === it.alvo ? ' on' : ''}`} href={`#${it.alvo}`} role="menuitem"
             aria-current={!it.secao && activeNav === it.alvo ? 'page' : undefined}
             onClick={e => { e.preventDefault(); it.secao ? goSection('home', it.alvo) : go(it.alvo) }}>

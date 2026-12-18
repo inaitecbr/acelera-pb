@@ -24,8 +24,6 @@ export default function WorkshopsSection() {
     return () => { delete window.toggleWs }
   }, [])
 
-  if (workshops.length === 0) return null
-
   // Find first future/today workshop to mark as "next"
   const today = new Date(); today.setHours(0,0,0,0)
   const nextIdx = workshops.findIndex(w => new Date(w.data + 'T00:00:00') >= today)
@@ -35,6 +33,9 @@ export default function WorkshopsSection() {
       <div className="si">
         <div className="sec-tag">{t(site.workshops.tag)}</div>
         <h2 className="sec-h">{t(site.workshops.titulo1)} <em>{t(site.workshops.titulo2)}</em></h2>
+        {/* Sem workshops a seção continua visível (o menu leva até ela), com o aviso no lugar da tabela. */}
+        {workshops.length === 0 && <p className="sec-sub">{t(ui.vazio.workshops)}</p>}
+        {workshops.length > 0 && <>
         <p className="sec-sub">{t(site.workshops.sub)}</p>
         <div className="ws-header-row">
           <span>{t(tw.colunas.num)}</span><span>{t(tw.colunas.data)}</span><span>{t(tw.colunas.tema)}</span><span>{t(tw.colunas.mentor)}</span><span>{t(tw.colunas.status)}</span><span></span>
@@ -79,6 +80,7 @@ export default function WorkshopsSection() {
             )
           })}
         </div>
+        </>}
       </div>
     </section>
   )

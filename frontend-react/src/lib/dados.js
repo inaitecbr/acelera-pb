@@ -37,7 +37,7 @@ export const DADOS_PUBLICADOS = {
 
 // ── Pontuação (regras configuráveis: ver lib/pontuacao.js) ───────────────────
 export {
-  calcularPontos, detalhamento, ordenarStartups, completarDados, valorDe,
+  calcularPontos, detalhamento, ordenarStartups, completarDados, valorDe, assinaturaPontuacao,
   TIPOS_CRITERIO, CATEGORIAS_PADRAO, CRITERIOS_PADRAO, ESTAGIOS_PADRAO, NIVEIS_PADRAO,
 } from './pontuacao'
 

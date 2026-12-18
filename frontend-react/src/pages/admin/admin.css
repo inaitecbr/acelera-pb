@@ -129,3 +129,6 @@
 .adm-cores { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .25rem 1rem; margin-bottom: 1rem; }
 .adm-cor-linha { display: flex; gap: .5rem; align-items: center; }
 .adm-cor-linha .fc-inp { font-family: ui-monospace, monospace; }
+.fc-inp--erro { border-color: rgba(248,113,113,.7) !important; }
+.adm-erro { display: block; color: #F87171; font-size: 12px; margin-top: 4px; line-height: 1.4; }
+.adm-conflito ul { margin: .5rem 0 0 1.25rem; line-height: 1.7; }

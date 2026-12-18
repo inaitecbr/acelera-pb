@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { getInitials } from '../../lib/utils'
 import { detalhamento, img, useDados } from '../../lib/dados'
 
-export default function RankingCard({ startup, index, accentColor }) {
-  const [open, setOpen] = useState(false)
+export default function RankingCard({ startup, index, accentColor, abertoInicial = false }) {
+  const [open, setOpen] = useState(abertoInicial)
   const pts = startup.pts || 0
   const maxPts = startup.maxPts || 0
   const { edicao, nivel, ui, t, pontos, nomeStartup } = useDados()
@@ -12,11 +12,12 @@ export default function RankingCard({ startup, index, accentColor }) {
   const rank = index + 1
   const barPct = maxPts > 0 ? Math.max(Math.round((pts / maxPts) * 100), pts > 0 ? 4 : 0) : 0
   const rankLabel = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank
-  const groups = detalhamento(startup, edicao)
+  const groups = detalhamento(startup, edicao, t(ui.ranking.ajustes))
 
   return (
     <div
-      className={`rrow rk3d-row${index === 0 ? ' rrow--first' : ''}${open ? ' expanded' : ''}`}
+      id={`startup-${startup.id}`}
+      className={`rrow rk3d-row${index === 0 ? ' rrow--first' : ''}${open ? ' expanded' : ''}${abertoInicial ? ' rk3d-row--alvo' : ''}`}
       role="listitem"
       aria-label={`${rank}º: ${nome}, ${pontos(pts)} ${t(ui.ranking.pts)}, ${t(ui.startups.nivel)} ${level.n}`}
     >
@@ -76,6 +77,21 @@ export default function RankingCard({ startup, index, accentColor }) {
                   </div>
                   <span className="rk3d-cat-sub">{pontos(g.subtotal)} {t(ui.ranking.pts)}</span>
                 </div>
+                {g.acoes.length > 0 && (
+                  <ul className="rk3d-acoes">
+                    {g.acoes.map(({ criterio: c, valor, pts: p }) => (
+                      <li key={c.id} className={valor ? '' : 'zero'}>
+                        <span>{c.nome}</span>
+                        <span className="rk3d-acao-calc">
+                          {c.tipo === 'sim_nao'
+                            ? t(valor ? ui.ranking.feito : ui.ranking.naoFeito)
+                            : `${pontos(valor)} × ${pontos(c.pontos)}`}
+                        </span>
+                        <span className="rk3d-acao-pts">{p > 0 ? '+' : ''}{pontos(p)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             ))}
           </div>

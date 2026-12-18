@@ -7,12 +7,17 @@ function Descricao({ id, texto }) {
   return texto ? <small className="adm-desc" id={id}>{texto}</small> : null
 }
 
-/** Campo com rótulo e descrição. `tipo="textarea"` vira caixa de texto grande. */
-export function Campo({ label, valor, onChange, tipo = 'text', dica, ...resto }) {
+/**
+ * Campo com rótulo e descrição. `tipo="textarea"` vira caixa de texto grande.
+ * `erro`: mensagem em vermelho abaixo do campo (ex.: link inválido).
+ */
+export function Campo({ label, valor, onChange, tipo = 'text', dica, erro, ...resto }) {
   const id = useId()
+  const descritores = [dica && `${id}-d`, erro && `${id}-e`].filter(Boolean).join(' ')
   const props = {
-    id, className: 'fc-inp', value: valor ?? '',
-    'aria-describedby': dica ? `${id}-d` : undefined,
+    id, className: `fc-inp${erro ? ' fc-inp--erro' : ''}`, value: valor ?? '',
+    'aria-describedby': descritores || undefined,
+    'aria-invalid': erro ? true : undefined,
     onChange: e => onChange(tipo === 'number' ? (e.target.value === '' ? '' : Number(e.target.value)) : e.target.value),
     ...resto,
   }
@@ -23,6 +28,7 @@ export function Campo({ label, valor, onChange, tipo = 'text', dica, ...resto })
       {tipo === 'textarea'
         ? <textarea rows={3} style={{ resize: 'vertical' }} {...props} />
         : <input type={tipo} {...props} />}
+      {erro && <small className="adm-erro" id={`${id}-e`} role="alert">{erro}</small>}
     </div>
   )
 }

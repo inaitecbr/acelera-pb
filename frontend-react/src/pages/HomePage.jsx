@@ -2,6 +2,7 @@ import { useEffect, useRef, useMemo } from 'react'
 import { useDados, diasAte, img, nomeEstagio } from '../lib/dados'
 import WorkshopsSection from '../components/WorkshopsSection'
 import Rico from '../components/Rico'
+import { ALVO_RANKING } from './RankingPage'
 
 export default function HomePage({ navigate }) {
   const heroRef = useRef(null)
@@ -16,6 +17,20 @@ export default function HomePage({ navigate }) {
     () => startups.reduce((s, x) => s + (x.pts || 0), 0),
     [startups]
   )
+
+  const numeros = [
+    startups.length > 0 && { id: 'startups', rotulo: t(ui.numeros.startups), valor: pontos(startups.length) },
+    EDICAO.demoDay && (daysLeft > 0
+      ? { id: 'demo', rotulo: t(ui.numeros.diasDemoDay), valor: daysLeft }
+      : { id: 'demo', rotulo: t(ui.numeros.demoDay), valor: demoDay, data: true }),
+    totalPts > 0 && { id: 'pontos', rotulo: t(ui.numeros.pontos), valor: pontos(totalPts) },
+    anosInaitec > 0 && { id: 'anos', rotulo: t(site.hero.rotuloAnos), valor: anosInaitec },
+  ].filter(Boolean)
+
+  function abrirNoRanking(id) {
+    try { sessionStorage.setItem(ALVO_RANKING, id) } catch { /* navegador sem sessionStorage: só abre o ranking */ }
+    navigate('ranking')
+  }
 
   useEffect(() => {
     const bg = document.getElementById('parallax-bg')
@@ -85,24 +100,17 @@ export default function HomePage({ navigate }) {
             {t(ui.botoes.sobre)}
           </button>
         </div>
-        <dl className="hero-nums" aria-label="Números do programa">
-          <div>
-            <dt className="hnum-l">{t(ui.numeros.startups)}</dt>
-            <dd className="hnum-v">{startups.length}</dd>
-          </div>
-          <div>
-            <dt className="hnum-l">{t(daysLeft === 0 ? ui.numeros.demoDay : ui.numeros.diasDemoDay)}</dt>
-            <dd className={`hnum-v${daysLeft === 0 ? ' hnum-v--date' : ''}`}>{daysLeft === 0 ? demoDay : daysLeft}</dd>
-          </div>
-          <div>
-            <dt className="hnum-l">{t(ui.numeros.pontos)}</dt>
-            <dd className="hnum-v">{pontos(totalPts)}</dd>
-          </div>
-          <div>
-            <dt className="hnum-l">{t(site.hero.rotuloAnos)}</dt>
-            <dd className="hnum-v">{anosInaitec}</dd>
-          </div>
-        </dl>
+        {/* Pré-lançamento: número zerado ou sem data não aparece (um "0" grande parece site quebrado). */}
+        {numeros.length > 0 && (
+          <dl className={`hero-nums hero-nums--${numeros.length}`} aria-label="Números do programa">
+            {numeros.map(nm => (
+              <div key={nm.id}>
+                <dt className="hnum-l">{nm.rotulo}</dt>
+                <dd className={`hnum-v${nm.data ? ' hnum-v--date' : ''}`}>{nm.valor}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
       </section>
 
       {/* ── SOBRE ── */}
@@ -123,8 +131,8 @@ export default function HomePage({ navigate }) {
         </div>
       </section>
 
-      {/* ── CRONOGRAMA ── */}
-      <section className="crono-sec" id="cronograma" aria-labelledby="crono-heading">
+      {/* ── CRONOGRAMA ── (some se não houver etapas; o menu esconde o item junto) */}
+      {EDICAO.cronograma.length > 0 && <section className="crono-sec" id="cronograma" aria-labelledby="crono-heading">
         <div className="si">
           <div className="sec-tag" aria-hidden="true">{t(site.cronograma.tag)}</div>
           <h2 className="sec-h" id="crono-heading">{t(site.cronograma.titulo1)} <em>{t(site.cronograma.titulo2)}</em></h2>
@@ -151,37 +159,36 @@ export default function HomePage({ navigate }) {
             </ol>
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* ── STARTUPS CHIPS ── */}
       <section className="startups-sec" id="startups" aria-labelledby="startups-heading">
         <div className="si">
           <div className="sec-tag" aria-hidden="true">{t(site.startups.tag)}</div>
           <h2 className="sec-h" id="startups-heading">{t(site.startups.titulo1)} <em>{t(site.startups.titulo2)}</em></h2>
-          <div className="chips" id="startups-chips" role="list" aria-label="Startups participantes">
-            {startups.length === 0 && (
-              <p className="vazio-msg">{t(ui.vazio.startups)}</p>
-            )}
-            {startups.map((s) => {
-              const lv = nivel(s.pts || 0)
-              return (
-                <div
-                  key={s.id}
-                  className="chip"
-                  onClick={() => navigate('ranking')}
-                  onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate('ranking') } }}
-                  role="listitem button"
-                  tabIndex={0}
-                  aria-label={`${nomeStartup(s)}${s.area ? `, ${s.area}` : ''}, ${t(ui.startups.estagio)} ${nomeEstagio(EDICAO, s.stage)}, ${t(ui.startups.nivel)} ${lv.n} — ${t(ui.startups.verNoRanking)}`}
-                  style={{ cursor: 'pointer' }}
-                >
-                  <div className="chip-n">{nomeStartup(s)}</div>
-                  <div className="chip-a">{s.area}</div>
-                  <span className="chip-s" style={{ '--cor-estagio': corEstagio(s.stage) }} title={nomeEstagio(EDICAO, s.stage)}>Est. {s.stage}</span>
-                </div>
-              )
-            })}
-          </div>
+          {startups.length === 0 && <p className="vazio-msg">{t(ui.vazio.startups)}</p>}
+          {startups.length > 0 && (
+            <ul className="chips" id="startups-chips" aria-label="Startups participantes">
+              {startups.map((s) => {
+                const lv = nivel(s.pts || 0)
+                const estagio = nomeEstagio(EDICAO, s.stage)
+                return (
+                  <li key={s.id}>
+                    <button
+                      type="button"
+                      className="chip"
+                      onClick={() => abrirNoRanking(s.id)}
+                      aria-label={`${nomeStartup(s)}${s.area ? `, ${s.area}` : ''}, ${t(ui.startups.estagio)} ${estagio}, ${t(ui.startups.nivel)} ${lv.n} — ${t(ui.startups.verNoRanking)}`}
+                    >
+                      <span className="chip-n">{nomeStartup(s)}</span>
+                      {s.area && <span className="chip-a">{s.area}</span>}
+                      <span className="chip-s" style={{ '--cor-estagio': corEstagio(s.stage) }}>{estagio}</span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
         </div>
       </section>
 

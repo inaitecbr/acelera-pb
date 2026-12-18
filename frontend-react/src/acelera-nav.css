@@ -228,12 +228,13 @@ nav.nav-scrolled{
 
 
 .startups-sec{padding:5rem 2rem;background:var(--bg)}
-.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-top:2rem}
-.chip{border:1px solid var(--border);border-radius:var(--r);padding:.875rem 1rem;background:var(--surf);transition:all .22s;border-left:3px solid transparent;position:relative}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-top:2rem;list-style:none;padding:0}
+.chips>li{display:flex}
+.chip{display:flex;flex-direction:column;align-items:flex-start;width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer;border:1px solid var(--border);border-radius:var(--r);padding:.875rem 1rem;background:var(--surf);transition:all .22s;border-left:3px solid transparent;position:relative}
 .chip:hover{border-color:color-mix(in srgb, var(--green) 30%, transparent);border-left-color:var(--green);transform:translateY(-3px);background:var(--surf2);box-shadow:0 8px 24px rgba(0,0,0,.18)}
-.chip-n{font-family:var(--head);font-size:14px;font-weight:700;margin-bottom:3px;transition:color .2s}
+.chip-n{display:block;font-family:var(--head);font-size:14px;font-weight:700;margin-bottom:3px;transition:color .2s}
 .chip:hover .chip-n{color:var(--green)}
-.chip-a{font-size:12px;color:rgba(255,255,255,0.55);margin-bottom:6px}
+.chip-a{display:block;font-size:12px;color:rgba(255,255,255,0.55);margin-bottom:6px}
 .chip-s{display:inline-block;font-size:10px;font-weight:500;padding:2px 8px;border-radius:99px;letter-spacing:.03em}
 /* Cor do estágio: vem do tema (site.tema.estagios) pela variável --cor-estagio, definida no próprio chip. */
 .chip-s{--cor-estagio:var(--accent);background:color-mix(in srgb, var(--cor-estagio) 18%, transparent);color:var(--cor-estagio)}

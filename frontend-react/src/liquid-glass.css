@@ -751,7 +751,7 @@ select.fc-inp:focus {
 }
 
 .rk3d-row.expanded .rk3d-detail {
-  max-height: 760px;
+  max-height: 2000px; /* cabe o detalhamento por ação, mesmo com muitas ações */
   opacity: 1;
 }
 
@@ -1037,6 +1037,8 @@ select.fc-inp:focus {
   .hero-nums { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   .hero-nums > div { min-width: 0; padding: .875rem .5rem !important; }
   .hero-nums .hnum-v--date { font-size: clamp(15px, 4.6vw, 22px); line-height: 26px; }
+  /* Pré-lançamento: com 1 ou 3 números (os zerados somem), o último ocupa a linha inteira */
+  .hero-nums--1 > div:last-child, .hero-nums--3 > div:last-child { grid-column: 1 / -1; }
 }
 @media (max-width: 480px) {
   .hero-nums .hnum-v--date { line-height: 20px; }
@@ -1046,3 +1048,42 @@ select.fc-inp:focus {
 .previa-aviso{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;max-width:calc(100% - 32px);
   padding:10px 16px;border-radius:12px;background:var(--orange);color:#fff;font-size:13px;font-weight:600;
   box-shadow:0 8px 24px rgba(0,0,0,.35);text-align:center}
+
+/* ── Detalhamento por ação ── */
+.rk3d-acoes { list-style: none; margin: 0 0 4px; padding: 0; }
+.rk3d-acoes li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto 64px; gap: 12px; align-items: baseline;
+  padding: 5px 0; font-size: 13px; color: rgba(255, 255, 255, .78);
+}
+.rk3d-acoes li.zero { color: rgba(255, 255, 255, .38); }
+.rk3d-acao-calc { font-size: 12px; color: rgba(255, 255, 255, .45); white-space: nowrap; }
+.rk3d-acao-pts { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rk3d-row--alvo { box-shadow: 0 0 0 2px color-mix(in srgb, var(--orange) 70%, transparent); }
+
+/* ── Ranking vazio ── */
+.rk-vazio {
+  text-align: center; padding: 3.5rem 1.5rem; margin: 1rem 0 2rem;
+  border: 1px dashed rgba(255, 255, 255, .16); border-radius: var(--rl);
+}
+.rk-vazio h2 { font-family: var(--head); font-size: clamp(20px, 3vw, 26px); margin-bottom: .5rem; }
+.rk-vazio p { color: rgba(255, 255, 255, .6); max-width: 46ch; margin: 0 auto; line-height: 1.6; }
+
+/* ── Tabela "o que vale ponto" ── */
+.rk-regras { margin-top: 3rem; }
+.rk-regras h2 { font-family: var(--head); font-size: 20px; margin-bottom: .35rem; }
+.rk-regras > p { color: rgba(255, 255, 255, .6); font-size: 14px; margin-bottom: 1rem; }
+.rk-regras table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.rk-regras th {
+  text-align: left; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: rgba(255, 255, 255, .4); padding: 0 12px 8px 0; border-bottom: 1px solid rgba(255, 255, 255, .1);
+}
+.rk-regras td { padding: 10px 12px 10px 0; border-bottom: 1px solid rgba(255, 255, 255, .06); vertical-align: top; }
+.rk-regras td:nth-child(2) { white-space: nowrap; font-weight: 700; color: var(--green); }
+.rk-regras td.neg { color: #F87171; }
+.rk-regras-cat {
+  display: inline-block; font-size: 12px; padding: 2px 10px; border-radius: 99px;
+  color: var(--cor-cat); background: color-mix(in srgb, var(--cor-cat) 16%, transparent);
+}
+@media (max-width: 560px) {
+  .rk-regras th:nth-child(3), .rk-regras td:nth-child(3) { display: none; }
+}

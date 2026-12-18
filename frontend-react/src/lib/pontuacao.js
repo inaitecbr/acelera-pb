@@ -47,12 +47,34 @@ export function calcularPontos(startup, edicao) {
   return { porCategoria, ajuste, total: Math.max(0, soma + ajuste) }
 }
 
-/** Grupos exibidos no detalhamento do ranking (uma linha por categoria + ajustes). */
-export function detalhamento(startup, edicao) {
+/**
+ * Grupos exibidos no detalhamento do ranking: uma linha por categoria (com as ações dela) + ajustes.
+ * Cada ação: { criterio, valor, pts }. `valor` é a quantidade (ou 1/0 nas de sim ou não).
+ * Só lê o resultado de calcularPontos e valorDe: não muda o cálculo.
+ */
+export function detalhamento(startup, edicao, rotuloAjustes = 'Ajustes') {
   const r = calcularPontos(startup, edicao)
-  const grupos = (edicao.categorias || []).map(cat => ({ key: cat.nome, color: cat.cor, subtotal: r.porCategoria[cat.id] || 0 }))
-  if (r.ajuste) grupos.push({ key: 'Ajustes', color: COR_AJUSTES, subtotal: r.ajuste })
+  const grupos = (edicao.categorias || []).map(cat => ({
+    key: cat.nome,
+    color: cat.cor,
+    subtotal: r.porCategoria[cat.id] || 0,
+    acoes: (edicao.criterios || []).filter(c => c.categoria === cat.id).map(c => {
+      const valor = valorDe(startup, c)
+      return { criterio: c, valor, pts: valor * (Number(c.pontos) || 0) }
+    }),
+  }))
+  if (r.ajuste) grupos.push({ key: rotuloAjustes, color: COR_AJUSTES, subtotal: r.ajuste, acoes: [] })
   return grupos
+}
+
+/**
+ * "Impressão digital" de tudo o que muda a pontuação: as ações e seus pesos, e o que cada startup fez.
+ * O admin compara a de antes e a de depois para saber se a pontuação mudou (e atualizar a data dela).
+ */
+export function assinaturaPontuacao(dados) {
+  const criterios = (dados.edicao?.criterios || []).map(c => [c.id, c.tipo, Number(c.pontos) || 0, c.categoria])
+  const startups = (dados.startups || []).map(s => [s.id, s.name, s.valores || {}, Number(s.ajuste) || 0])
+  return JSON.stringify([criterios, startups])
 }
 
 /** Startups com `pts` calculado, da maior para a menor pontuação (empate: ordem alfabética). */

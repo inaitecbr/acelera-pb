@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { STATUS_MENTOR } from '../../components/MentorCard'
 import { novoId } from '../../lib/utils'
 import { Campo, Selecao, FotoInput, Cabecalho, salvarItem, removerItem } from './campos'
+import { erroDeLink } from '../../lib/links'
 
 const COR_STATUS = {
   aberta: ['color-mix(in srgb, var(--green) 18%, transparent)', 'var(--green)'],
@@ -16,6 +17,7 @@ function MentorForm({ inicial, onSalvar, onCancelar, showToast }) {
   function submit(e) {
     e.preventDefault()
     if (!m.nome.trim()) { showToast('Informe o nome do mentor.'); return }
+    if (erroDeLink(m.calendarUrl)) { showToast('Corrija o link de agendamento antes de salvar.'); return }
     onSalvar({ ...m, nome: m.nome.trim(), especialidade: m.especialidade.trim(), bio: m.bio.trim(), calendarUrl: m.calendarUrl.trim() })
   }
 
@@ -28,6 +30,7 @@ function MentorForm({ inicial, onSalvar, onCancelar, showToast }) {
       </div>
       <div className="frow f2">
         <Campo label="Link de agendamento" valor={m.calendarUrl} onChange={set('calendarUrl')} placeholder="https://calendar.app.google/..."
+          erro={erroDeLink(m.calendarUrl)}
           dica="Link da agenda do mentor (Google Agenda, Calendly...). O botão “Agendar horário” só aparece com a agenda aberta." />
         <Selecao label="Status da agenda" valor={m.status} onChange={set('status')} opcoes={STATUS_MENTOR}
           dica="Agenda aberta: aparece em destaque com botão de agendar. Em breve / Fechada: aparece numa seção separada, sem botão." />

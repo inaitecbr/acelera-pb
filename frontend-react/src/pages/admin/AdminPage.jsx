@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { GITHUB } from '../../config'
-import { DADOS_PUBLICADOS, CHAVE_RASCUNHO, lerRascunho, calcularPontos, completarDados } from '../../lib/dados'
+import { DADOS_PUBLICADOS, CHAVE_RASCUNHO, lerRascunho, calcularPontos, completarDados, assinaturaPontuacao } from '../../lib/dados'
+import { problemasDeLinks } from '../../lib/links'
 import { verificarAcesso, lerDados, publicar, ConflitoPublicacao } from '../../lib/github'
 import TabEdicao from './TabEdicao'
 import TabTextos from './TabTextos'
@@ -214,6 +215,8 @@ function Painel({ cfg, showToast, sair }) {
   const [erroCarga, setErroCarga] = useState(null)
 
   const alterado = !igual(dados, publicado)
+  // Links sem https:// (ou mailto:) bloqueiam a publicação: no site, eles dariam erro 404.
+  const linksRuins = problemasDeLinks(dados)
 
   /** Lê a versão mais recente do GitHub. `substituir`: joga fora o rascunho e usa a versão lida. */
   const carregar = useCallback(async substituir => {
@@ -267,10 +270,17 @@ function Painel({ cfg, showToast, sair }) {
 
   async function onPublicar() {
     if (!cfg) { showToast('Entre com um token do GitHub para publicar.'); return }
+    if (linksRuins.length) { showToast('Corrija os links indicados no aviso antes de publicar.'); return }
     if (!window.confirm('Publicar as alterações no site? Ele atualiza em 1–2 minutos.')) return
     setPublicando(true)
+    // "Pontuação atualizada em": só muda quando algo que mexe nos pontos mudou (ações, pesos, startups,
+    // valores lançados). Corrigir um texto não muda essa data. A comparação é com a versão publicada.
+    const pontuacaoMudou = assinaturaPontuacao(dados) !== assinaturaPontuacao(publicado)
+    const paraPublicar = pontuacaoMudou
+      ? { ...dados, edicao: { ...dados.edicao, pontuacaoAtualizadaEm: new Date().toISOString() } }
+      : dados
     try {
-      const { dados: gravados, versao } = await publicar(cfg, dados, base)
+      const { dados: gravados, versao } = await publicar(cfg, paraPublicar, base)
       gravar(CHAVE_RASCUNHO, null)
       setPublicado(gravados)
       setDados(gravados)
@@ -319,13 +329,21 @@ function Painel({ cfg, showToast, sair }) {
         {alterado && (
           <span className="adm-pub-btns">
             <button className="btn-c" onClick={descartar} disabled={publicando || carregando}>Descartar</button>
-            <button className="btn-s" onClick={onPublicar} disabled={publicando || carregando || !cfg || Boolean(conflito) || Boolean(erroCarga)}
+            <button className="btn-s" onClick={onPublicar} disabled={publicando || carregando || !cfg || Boolean(conflito) || Boolean(erroCarga) || linksRuins.length > 0}
               title={conflito ? 'Publicação bloqueada: veja o aviso abaixo' : undefined}>
               {publicando ? 'Publicando...' : 'Publicar no site'}
             </button>
           </span>
         )}
       </div>
+
+      {alterado && linksRuins.length > 0 && (
+        <div className="fc adm-conflito" role="alert">
+          <h4>Há links que não vão funcionar no site</h4>
+          <p>Corrija cada um para começar com <b>https://</b> (ou <b>mailto:</b>, no caso de e-mail no rodapé). Enquanto isso, a publicação fica bloqueada.</p>
+          <ul>{linksRuins.map(l => <li key={l}>{l}</li>)}</ul>
+        </div>
+      )}
 
       {conflito && (
         <AvisoConflito motivo={conflito} irParaBackup={() => setAba('backup')} descartar={descartar} ocupado={carregando} />

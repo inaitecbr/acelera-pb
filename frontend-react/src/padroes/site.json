@@ -184,12 +184,24 @@
         "1º lugar",
         "2º lugar",
         "3º lugar"
-      ]
+      ],
+      "ajustes": "Ajustes",
+      "vazioTitulo": "O ranking ainda não abriu",
+      "regrasTitulo": "O que vale ponto",
+      "regrasSub": "Cada ação soma (ou desconta) pontos. A tabela é a mesma para todas as startups.",
+      "porUnidade": "{pts} por unidade",
+      "seCumprir": "{pts} se cumprir",
+      "colunaAcao": "Ação",
+      "colunaPontos": "Pontos",
+      "colunaCategoria": "Categoria",
+      "feito": "feito",
+      "naoFeito": "não feito"
     },
     "vazio": {
       "startups": "As startups da {n} edição aparecem aqui assim que forem confirmadas.",
       "ranking": "O ranking abre quando as startups da {n} edição forem confirmadas.",
-      "mentores": "Os mentores da {n} edição aparecem aqui assim que forem confirmados."
+      "mentores": "Os mentores da {n} edição aparecem aqui assim que forem confirmados.",
+      "workshops": "A programação da trilha da {n} edição aparece aqui assim que as datas forem definidas."
     },
     "workshops": {
       "colunas": {

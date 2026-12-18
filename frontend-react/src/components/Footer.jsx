@@ -5,6 +5,8 @@ export default function Footer({ navigate }) {
   const { edicao: EDICAO, site, ui, t } = useDados()
   const r = site.rodape
   const tr = ui.rodape
+  /** Vai para a home e rola até uma seção. */
+  const irPara = secao => { navigate('home', false); setTimeout(() => document.getElementById(secao)?.scrollIntoView({ behavior: 'smooth' }), 200) }
   return (
     <footer className="site-footer" aria-label="Rodapé">
       <div className="footer-main si">
@@ -45,18 +47,17 @@ export default function Footer({ navigate }) {
             <h3 className="footer-col-title">{t(tr.colunaPrograma)}</h3>
             <ul className="footer-col-list">
               <li><button onClick={() => navigate('ranking')} className="footer-link">{t(tr.linkRanking)}</button></li>
-              <li><button onClick={() => navigate('home')} className="footer-link">{t(tr.linkTrilha)}</button></li>
+              <li><button onClick={() => irPara('workshops')} className="footer-link">{t(tr.linkTrilha)}</button></li>
               <li><button onClick={() => navigate('mentorias')} className="footer-link">{t(tr.linkMentorias)}</button></li>
-              <li><span className="footer-link footer-link--static">{t(tr.demoDay)}</span></li>
+              {EDICAO.demoDay && <li><span className="footer-link footer-link--static">{t(tr.demoDay)}</span></li>}
             </ul>
           </div>
 
           <div className="footer-col">
             <h3 className="footer-col-title">{t(tr.colunaSobre)}</h3>
             <ul className="footer-col-list">
-              <li><button onClick={() => { navigate('home'); setTimeout(() => document.getElementById('sobre')?.scrollIntoView({ behavior: 'smooth' }), 200) }} className="footer-link">{t(tr.linkPrograma)}</button></li>
-              <li><button onClick={() => { navigate('home'); setTimeout(() => document.getElementById('cronograma')?.scrollIntoView({ behavior: 'smooth' }), 200) }} className="footer-link">{t(tr.linkCronograma)}</button></li>
-              <li><button onClick={() => { navigate('home'); setTimeout(() => document.getElementById('workshops')?.scrollIntoView({ behavior: 'smooth' }), 200) }} className="footer-link">Workshops</button></li>
+              <li><button onClick={() => irPara('sobre')} className="footer-link">{t(tr.linkPrograma)}</button></li>
+              {EDICAO.cronograma.length > 0 && <li><button onClick={() => irPara('cronograma')} className="footer-link">{t(tr.linkCronograma)}</button></li>}
               <li><span className="footer-link footer-link--static">{t(tr.edicao)}</span></li>
             </ul>
           </div>
