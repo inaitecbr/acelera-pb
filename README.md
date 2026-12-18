@@ -61,6 +61,7 @@ frontend-react/
       planilha.js              importação de planilha colada (TSV/CSV)
       links.js                 validação dos links (bloqueia a publicação)
       seo.js                   metadados do <head> (título, descrição, og:*, ícone)
+      pagina404.js             dist/404.html: endereço sem "#" (ex.: /acelera-pb/admin) vai para /acelera-pb/#admin
     components/                Nav, Footer, Icone (Lucide), ranking/, TextoRecolhivel, TrilhoRolavel...
     pages/                     Home, Ranking, Mentorias
     pages/admin/               painel admin (carregado só ao abrir #admin) — uma aba por arquivo
@@ -148,6 +149,8 @@ exatamente o `dist/` que passou nos testes. `concurrency: pages` com `cancel-in-
 cancelar a anterior que ainda estava rodando (a nova já contém tudo).
 
 Configuração (uma vez): **Settings → Pages → Source: GitHub Actions**.
+Endereços sem `#` (ex.: `/acelera-pb/admin`, `/acelera-pb/ranking`) chegam ao `404.html` gerado no build, que leva
+para a tela certa (`/acelera-pb/#admin`). Ver `src/lib/pagina404.js`.
 Numa cópia hospedada na Vercel, a variável de repositório `HOSPEDAGEM=vercel` faz o workflow só testar, sem as etapas
 do Pages (ver a seção seguinte).
 
