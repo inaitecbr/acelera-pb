@@ -40,7 +40,8 @@ for (const [cenario, dados] of Object.entries(CENARIOS)) {
           localStorage.setItem(chave, JSON.stringify({ base: null, dados: d }))
         }, [CHAVE_RASCUNHO, dados])
       }
-      await page.goto(`/${dados ? '?previa' : ''}#${pagina}`)
+      // Endereço relativo ao base (ex.: /acelera-pb/#home), configurado no playwright.config.js.
+      await page.goto(`${dados ? '?previa' : ''}#${pagina}`)
 
       // A página desenhou o conteúdo principal, com texto de verdade (não ficou em branco).
       const principal = page.locator('#main-content')

@@ -58,11 +58,15 @@ jobs:
       - name: Testes de navegação (home, ranking, mentorias)
         run: npm run test:navegacao
 
+      # Numa cópia hospedada em outro lugar (ex.: Vercel), defina a variável de repositório HOSPEDAGEM=vercel
+      # (Settings → Secrets and variables → Actions → Variables): os testes continuam rodando e a parte do Pages é pulada.
       - name: Configurar Pages
+        if: vars.HOSPEDAGEM != 'vercel'
         uses: actions/configure-pages@v5
 
       # O mesmo dist/ que passou nos testes é o que vai para o ar.
       - name: Guardar o site montado
+        if: vars.HOSPEDAGEM != 'vercel'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./frontend-react/dist
@@ -70,6 +74,7 @@ jobs:
   colocar-no-ar:
     name: Colocar no ar
     needs: testar-e-montar
+    if: vars.HOSPEDAGEM != 'vercel'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

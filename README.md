@@ -28,14 +28,17 @@ Requisitos: **Node.js 22** (o mesmo do deploy) e npm.
 ```bash
 cd frontend-react
 npm ci                 # instala exatamente as versões do package-lock.json
-npm run dev            # http://localhost:5173  (admin em /#admin)
+npm run dev            # http://localhost:5173/acelera-pb/  (admin em /acelera-pb/#admin)
 npm run build          # gera dist/
-npm run preview        # serve dist/ em http://localhost:4173
+npm run preview        # serve dist/ em http://localhost:4173/acelera-pb/
 ```
 
 O admin funciona no `npm run dev`: com um token, ele **publica no repositório de verdade** (a `main` do
 `inaitecbr/acelera-pb`). Para testar a publicação sem afetar o site, use um fork e informe o repositório dele na tela
 de login (ou `VITE_GITHUB_REPO=dono/repo npm run dev`).
+
+O endereço local tem `/acelera-pb/` porque o build usa o mesmo caminho do site no GitHub Pages (`base`, ver
+[Publicar uma cópia](#publicar-uma-cópia-em-outro-repositóriovercel)).
 
 ## Estrutura de pastas
 
@@ -145,6 +148,8 @@ exatamente o `dist/` que passou nos testes. `concurrency: pages` com `cancel-in-
 cancelar a anterior que ainda estava rodando (a nova já contém tudo).
 
 Configuração (uma vez): **Settings → Pages → Source: GitHub Actions**.
+Numa cópia hospedada na Vercel, a variável de repositório `HOSPEDAGEM=vercel` faz o workflow só testar, sem as etapas
+do Pages (ver a seção seguinte).
 
 ## Contas e acesso
 
@@ -153,10 +158,53 @@ Configuração (uma vez): **Settings → Pages → Source: GitHub Actions**.
 - Tokens são pessoais: quem é removido da organização deixa de conseguir publicar, sem afetar os outros.
 - **Quem pode publicar:** quem tem acesso de escrita ao repositório, usando o próprio token.
   Dar ou tirar acesso: **Settings → Collaborators** (ou os times da organização).
-- Se o repositório mudar de nome ou dono, ajuste `repo` em [`frontend-react/src/config.js`](frontend-react/src/config.js)
-  (a tela de login também aceita outro repositório).
-- **Domínio próprio (opcional):** **Settings → Pages → Custom domain**. O build usa caminhos relativos (`base: './'`),
-  então funciona em qualquer endereço.
+- Se o repositório mudar de nome ou dono, ajuste os padrões em [`frontend-react/src/config.js`](frontend-react/src/config.js)
+  e o `VITE_BASE` (ver a seção abaixo). A tela de login também aceita outro repositório.
+- **Domínio próprio (opcional):** **Settings → Pages → Custom domain**. Com domínio próprio o site fica na raiz do
+  endereço, então o build precisa de `VITE_BASE=/` (no workflow, em `env:` do passo de build).
+
+## Publicar uma cópia em outro repositório/Vercel
+
+O mesmo código pode gerar uma cópia do site em outro repositório (por exemplo, uma cópia pessoal hospedada na Vercel)
+sem mudar nada no site oficial. Tudo se ajusta por **variáveis de ambiente lidas no build**. Sem nenhuma variável, o
+build é o do site oficial.
+
+| Variável | Para que serve | Padrão (site oficial) |
+|---|---|---|
+| `VITE_BASE` | Caminho em que o site fica no endereço. No GitHub Pages é `/<nome-do-repositório>/`; na Vercel e com domínio próprio é `/`. | `/acelera-pb/` |
+| `VITE_GITHUB_OWNER` | Dono do repositório onde o admin publica. | `inaitecbr` |
+| `VITE_GITHUB_REPO` | Nome do repositório (aceita também `dono/nome`). | `acelera-pb` |
+| `VITE_GITHUB_BRANCH` | Branch em que o admin publica. | `main` |
+| `VITE_HOSPEDAGEM` | `github-pages` ou `vercel`. Muda o aviso depois de publicar e o endereço padrão do `og:url`. | `github-pages` (ou `vercel`, detectado sozinho) |
+| `VITE_SITE_URL` | Endereço completo do site, usado no `og:url` e na imagem de compartilhamento quando o admin não preencheu "Endereço do site". | GitHub Pages: `https://<dono>.github.io/<base>`; Vercel: `https://` + `VERCEL_PROJECT_PRODUCTION_URL` |
+
+- **Detecção da Vercel:** durante o build a Vercel define `VERCEL=1` e `VERCEL_PROJECT_PRODUCTION_URL`. Com isso o
+  build assume `VITE_HOSPEDAGEM=vercel` e usa o endereço de produção do projeto no `og:url`, sem configuração extra.
+- **Onde cada coisa é lida:** `src/config.js` (`configGithub`, `baseDoSite`) é usado pelo site, pelo `vite.config.js`
+  e pelo `playwright.config.js`, então o admin, os metadados e os testes de navegação usam sempre o mesmo valor.
+- **"Acompanhar o deploy" no admin:** no GitHub Pages abre a aba **Actions** do repositório. Na Vercel não existe essa
+  aba: o link abre a página do commit publicado no GitHub, onde a Vercel mostra o andamento no ícone ao lado do título
+  (amarelo, verde ou vermelho); **Details** leva aos registros do deploy na Vercel.
+
+**Configurar a cópia na Vercel** (Project Settings):
+
+1. **Root Directory:** `frontend-react`. **Framework Preset:** Vite. **Build Command:** `npm run build`.
+   **Output Directory:** `dist`.
+2. **Environment Variables:** `VITE_BASE=/`, `VITE_GITHUB_OWNER=<dono da cópia>`, `VITE_GITHUB_REPO=<nome da cópia>`
+   (e `VITE_GITHUB_BRANCH`, se não for `main`).
+3. No repositório da cópia, em **Settings → Secrets and variables → Actions → Variables**, crie `HOSPEDAGEM=vercel`.
+   O workflow continua rodando os testes a cada push, mas pula as etapas do GitHub Pages.
+
+Atenção: **na Vercel os testes não bloqueiam o deploy**. A Vercel monta e publica sozinha a cada push, mesmo se o
+workflow de testes falhar no GitHub. No site oficial (GitHub Pages) um teste falho impede a publicação.
+
+Para conferir localmente o build de uma cópia, defina as variáveis antes do comando. No **PowerShell**:
+
+```powershell
+$env:VITE_BASE='/'; $env:VITE_GITHUB_OWNER='dono'; $env:VITE_GITHUB_REPO='repo'; npm run build; npm run test:navegacao
+```
+
+No Git Bash do Windows, evite `VITE_BASE=/`: ele converte o `/` num caminho do Windows (`C:/Program Files/Git/`).
 
 ## Para mudar o código
 

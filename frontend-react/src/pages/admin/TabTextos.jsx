@@ -53,7 +53,7 @@ const DESCRICOES = {
   'rodape.copyright': 'Linha de direitos no fim da página. {anoAtual} vira o ano de hoje.',
   'rodape.credito': 'Assinatura no canto inferior direito.',
   'seo.descricao': 'Texto de 1 ou 2 frases (até ~160 caracteres) que aparece no Google e no cartão do link.',
-  'seo.urlSite': 'Só preencha se o site tiver domínio próprio (ex.: https://acelera.inaitec.com.br/). Vazio: usa o endereço do GitHub Pages.',
+  'seo.urlSite': 'Só preencha se o site tiver domínio próprio (ex.: https://acelera.inaitec.com.br/). Vazio: usa o endereço padrão da hospedagem (GitHub Pages ou Vercel).',
   // Interface
   'interface.formatoEdicao': 'Como o número da edição aparece em todo o site. {n} vira “6ª”.',
   'interface.dataVazia': 'Texto no lugar de uma data que ainda não foi preenchida (Demo Day, workshops).',

@@ -29,6 +29,31 @@ function gravar(chave, valor) {
   } catch { return false }
 }
 
+// ── Deploy ───────────────────────────────────────────────────────────────────
+
+/**
+ * O que dizer depois de publicar e onde acompanhar, conforme a hospedagem (src/config.js).
+ * - GitHub Pages: o workflow do Actions testa, monta e publica; o link abre a aba Actions.
+ * - Vercel: não existe aba Actions. A integração da Vercel marca o próprio commit no GitHub com o
+ *   andamento (e o link "Details" leva ao registro na Vercel), então o link abre a página do commit.
+ */
+function avisoDeploy(repo, commit) {
+  if (GITHUB.hospedagem === 'vercel') {
+    return {
+      tempo: 'A Vercel monta o site e coloca no ar: leva poucos minutos.',
+      link: commit ? `https://github.com/${repo}/commit/${commit}` : `https://github.com/${repo}/commits/${GITHUB.branch}`,
+      textoLink: 'Acompanhar o deploy (Vercel)',
+      dica: 'Na página que abre, o ícone ao lado do título desta publicação mostra o andamento: amarelo é “montando o site”, ✓ verde é “no ar”, ✗ vermelho é erro (o site continua na versão anterior e os dados ficam guardados). Clique no ícone e depois em “Details” para ver o registro na Vercel.',
+    }
+  }
+  return {
+    tempo: 'O GitHub testa e monta o site antes de colocar no ar: leva uns 3 minutos (às vezes até 5).',
+    link: `https://github.com/${repo}/actions`,
+    textoLink: 'Acompanhar o deploy no GitHub',
+    dica: 'Na página que abre, a primeira linha é esta publicação: amarelo é “testando e montando o site”, verde é “no ar”. Vermelho quer dizer que um teste encontrou um problema: o site continua na versão anterior e os dados ficam guardados (veja “Deu problema” no MANUAL-ADMIN).',
+  }
+}
+
 // ── Login ────────────────────────────────────────────────────────────────────
 
 function Login({ onEntrar }) {
@@ -271,7 +296,7 @@ function Painel({ cfg, showToast, sair }) {
   async function onPublicar() {
     if (!cfg) { showToast('Entre com um token do GitHub para publicar.'); return }
     if (linksRuins.length) { showToast('Corrija os links indicados no aviso antes de publicar.'); return }
-    if (!(await confirmar({ titulo: 'Publicar as alterações no site?', mensagem: 'O GitHub testa e monta o site antes de colocar no ar: leva uns 3 minutos.', botao: 'Publicar' }))) return
+    if (!(await confirmar({ titulo: 'Publicar as alterações no site?', mensagem: avisoDeploy(cfg.repo).tempo, botao: 'Publicar' }))) return
     setPublicando(true)
     setPublicacao(null)
     // "Pontuação atualizada em": só muda quando algo que mexe nos pontos mudou (ações, pesos, startups,
@@ -339,18 +364,21 @@ function Painel({ cfg, showToast, sair }) {
         )}
       </div>
 
-      {/* Depois de publicar: o GitHub Actions monta o site. O link mostra o andamento (bolinha amarela = montando, verde = no ar). */}
-      {publicacao && !alterado && (
+      {/* Depois de publicar: a hospedagem monta o site. O link mostra o andamento (amarelo = montando, verde = no ar). */}
+      {publicacao && !alterado && (() => {
+        const aviso = avisoDeploy(cfg.repo, publicacao.commit)
+        return (
         <div className="fc adm-publicado" role="status">
-          <p><b>Publicado.</b> O GitHub testa e monta o site antes de colocar no ar: leva uns 3 minutos (às vezes até 5).{' '}
-            <a href={`https://github.com/${cfg.repo}/actions`} target="_blank" rel="noopener noreferrer">
-              Acompanhar o deploy no GitHub <Icone nome="link-externo" />
+          <p><b>Publicado.</b> {aviso.tempo}{' '}
+            <a href={aviso.link} target="_blank" rel="noopener noreferrer">
+              {aviso.textoLink} <Icone nome="link-externo" />
             </a>
           </p>
-          <p className="adm-dica">Na página que abre, a primeira linha é esta publicação: amarelo é “testando e montando o site”, verde é “no ar”. Vermelho quer dizer que um teste encontrou um problema: o site continua na versão anterior e os dados ficam guardados (veja “Deu problema” no MANUAL-ADMIN).</p>
+          <p className="adm-dica">{aviso.dica}</p>
           <button type="button" className="adm-fechar" onClick={() => setPublicacao(null)} aria-label="Fechar aviso"><Icone nome="fechar" /></button>
         </div>
-      )}
+        )
+      })()}
 
       {alterado && linksRuins.length > 0 && (
         <div className="fc adm-conflito" role="alert">
