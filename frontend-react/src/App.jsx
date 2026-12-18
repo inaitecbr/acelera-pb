@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, lazy, Suspense } from 'react'
-import { DadosContext, DADOS_PUBLICADOS, CHAVE_RASCUNHO, derivar } from './lib/dados'
+import { DadosContext, DADOS_PUBLICADOS, CHAVE_RASCUNHO, lerRascunho, derivar } from './lib/dados'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
 import Toast, { useToast } from './components/Toast'
@@ -26,7 +26,7 @@ const PREVIA = new URLSearchParams(window.location.search).has('previa')
 
 function dadosIniciais() {
   if (!PREVIA) return DADOS_PUBLICADOS
-  try { return JSON.parse(localStorage.getItem(CHAVE_RASCUNHO)) || DADOS_PUBLICADOS } catch { return DADOS_PUBLICADOS }
+  return lerRascunho()?.dados || DADOS_PUBLICADOS
 }
 
 export default function App() {

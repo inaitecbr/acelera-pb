@@ -10,6 +10,8 @@ const caminhoPublico = rel => `${GITHUB.pasta}/public/${rel}`
 
 async function gh(cfg, rota, opcoes = {}) {
   const r = await fetch(`${API}/repos/${cfg.repo}${rota}`, {
+    // Sem cache do navegador: a checagem de conflito precisa da versão de agora, não de 1 minuto atrás.
+    cache: 'no-store',
     ...opcoes,
     headers: {
       Accept: 'application/vnd.github+json',
@@ -24,7 +26,9 @@ async function gh(cfg, rota, opcoes = {}) {
     try { msg += ': ' + (await r.json()).message } catch { /* sem corpo */ }
     if (r.status === 401) msg = 'Token inválido ou expirado. Gere um novo token e entre de novo.'
     if (r.status === 404) msg = `Repositório "${cfg.repo}" não encontrado (ou o token não tem acesso a ele).`
-    throw new Error(msg)
+    const erro = new Error(msg)
+    erro.status = r.status
+    throw erro
   }
   return opcoes.raw ? r.text() : r.json()
 }
@@ -38,15 +42,51 @@ export async function verificarAcesso(cfg) {
   return repo
 }
 
-/** Lê os JSON atuais do repositório (versão mais recente, mesmo que o deploy ainda não tenha terminado). */
+// ── Versão dos dados ─────────────────────────────────────────────────────────
+//
+// A "versão" é o SHA de cada um dos 5 JSON, juntos num texto só. O SHA de um arquivo
+// é calculado pelo GitHub a partir do conteúdo: muda se, e somente se, o conteúdo mudar.
+// Commits que mexem só no código (ou só em fotos) não mudam a versão dos dados.
+
+const montarVersao = shaPorArquivo =>
+  ARQUIVOS_DADOS.map(nome => `${nome}:${shaPorArquivo[`${nome}.json`] || '-'}`).join('|')
+
+/** Versão dos dados em um commit específico. */
+async function versaoNoCommit(cfg, commitSha) {
+  const arquivos = await gh(cfg, `/contents/${GITHUB.pasta}/src/data?ref=${commitSha}`)
+  return montarVersao(Object.fromEntries(arquivos.map(a => [a.name, a.sha])))
+}
+
+/**
+ * Publicação recusada para não apagar o trabalho de outra pessoa.
+ * motivo: 'mudou' (alguém publicou depois que o rascunho começou) ou 'desconhecida' (rascunho sem base).
+ */
+export class ConflitoPublicacao extends Error {
+  constructor(motivo) {
+    super(motivo === 'mudou'
+      ? 'Alguém publicou depois que este rascunho começou.'
+      : 'Não dá para saber em qual versão este rascunho foi começado.')
+    this.motivo = motivo
+  }
+}
+
+/**
+ * Lê os JSON atuais do repositório (versão mais recente, mesmo que o deploy ainda não tenha terminado)
+ * e a versão deles. Tudo é lido do mesmo commit, para os 5 arquivos serem coerentes entre si.
+ */
 export async function lerDados(cfg) {
   const branch = cfg.branch || GITHUB.branch
-  const textos = await Promise.all(ARQUIVOS_DADOS.map(nome =>
-    gh(cfg, `/contents/${caminhoDados(nome)}?ref=${branch}`, {
-      raw: true, headers: { Accept: 'application/vnd.github.raw+json' },
-    })
-  ))
-  return Object.fromEntries(ARQUIVOS_DADOS.map((nome, i) => [nome, JSON.parse(textos[i])]))
+  const commit = (await gh(cfg, `/git/ref/heads/${branch}`)).object.sha
+  const [versao, ...textos] = await Promise.all([
+    versaoNoCommit(cfg, commit),
+    ...ARQUIVOS_DADOS.map(nome =>
+      gh(cfg, `/contents/${caminhoDados(nome)}?ref=${commit}`, {
+        raw: true, headers: { Accept: 'application/vnd.github.raw+json' },
+      })
+    ),
+  ])
+  const dados = Object.fromEntries(ARQUIVOS_DADOS.map((nome, i) => [nome, JSON.parse(textos[i])]))
+  return { dados, versao }
 }
 
 // ── Fotos ────────────────────────────────────────────────────────────────────
@@ -85,21 +125,30 @@ function extrairFotos(dados) {
 
 // ── Publicação ───────────────────────────────────────────────────────────────
 
-/** Grava todos os dados (e fotos novas) em um único commit. */
-export async function publicar(cfg, novos, mensagem = 'Atualização pelo painel admin') {
+/**
+ * Grava todos os dados (e fotos novas) em um único commit.
+ * `base` é a versão dos dados em que o rascunho começou: se o GitHub estiver em outra versão,
+ * nada é gravado (ConflitoPublicacao).
+ */
+export async function publicar(cfg, novos, base, mensagem = 'Atualização pelo painel admin') {
+  if (!base) throw new ConflitoPublicacao('desconhecida')
   const branch = cfg.branch || GITHUB.branch
-  const { dados, imagens } = extrairFotos(novos)
-  dados.edicao = { ...dados.edicao, atualizadoEm: new Date().toISOString() }
 
   const ref = await gh(cfg, `/git/ref/heads/${branch}`)
+  if (await versaoNoCommit(cfg, ref.object.sha) !== base) throw new ConflitoPublicacao('mudou')
+
+  const { dados, imagens } = extrairFotos(novos)
+  dados.edicao = { ...dados.edicao, atualizadoEm: new Date().toISOString() }
   const commitBase = await gh(cfg, `/git/commits/${ref.object.sha}`)
 
   const blob = (content, encoding) => gh(cfg, '/git/blobs', { method: 'POST', body: JSON.stringify({ content, encoding }) })
 
   const entradas = []
+  const shaPorArquivo = {}
   for (const nome of ARQUIVOS_DADOS) {
     const b = await blob(JSON.stringify(dados[nome], null, 2) + '\n', 'utf-8')
     entradas.push({ path: caminhoDados(nome), mode: '100644', type: 'blob', sha: b.sha })
+    shaPorArquivo[`${nome}.json`] = b.sha
   }
   for (const im of imagens) {
     const b = await blob(im.base64, 'base64')
@@ -115,7 +164,14 @@ export async function publicar(cfg, novos, mensagem = 'Atualização pelo painel
   const commit = await gh(cfg, '/git/commits', {
     method: 'POST', body: JSON.stringify({ message: mensagem, tree: arvore.sha, parents: [ref.object.sha] }),
   })
-  await gh(cfg, `/git/refs/heads/${branch}`, { method: 'PATCH', body: JSON.stringify({ sha: commit.sha }) })
+  // Sem "force": se outra publicação entrou nos segundos entre a checagem e aqui,
+  // o GitHub recusa (422, "not a fast forward") e nada muda.
+  try {
+    await gh(cfg, `/git/refs/heads/${branch}`, { method: 'PATCH', body: JSON.stringify({ sha: commit.sha, force: false }) })
+  } catch (err) {
+    if (err.status === 422) throw new ConflitoPublicacao('mudou')
+    throw err
+  }
 
-  return { dados, commit: commit.sha }
+  return { dados, versao: montarVersao(shaPorArquivo), commit: commit.sha }
 }

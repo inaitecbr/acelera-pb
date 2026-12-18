@@ -12,6 +12,21 @@ import { completarDados, ordenarStartups } from './pontuacao'
 /** Onde o admin guarda o rascunho no navegador (lido também pela pré-visualização). */
 export const CHAVE_RASCUNHO = 'acelera-admin:rascunho'
 
+/**
+ * Rascunho salvo no navegador: { base, dados }, onde `base` é a versão do GitHub em que ele começou.
+ * Rascunhos salvos antes desta mudança guardavam só os dados: voltam com base null (desconhecida).
+ */
+export function lerRascunho() {
+  try {
+    const salvo = JSON.parse(localStorage.getItem(CHAVE_RASCUNHO))
+    if (!salvo || typeof salvo !== 'object') return null
+    if ('base' in salvo && salvo.dados) return { base: salvo.base || null, dados: salvo.dados }
+    return { base: null, dados: salvo }
+  } catch {
+    return null
+  }
+}
+
 export const DADOS_PUBLICADOS = {
   edicao: edicaoJson,
   site: siteJson,

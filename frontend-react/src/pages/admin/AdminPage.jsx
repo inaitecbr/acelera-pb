@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { GITHUB } from '../../config'
-import { DADOS_PUBLICADOS, CHAVE_RASCUNHO, calcularPontos, completarDados } from '../../lib/dados'
-import { verificarAcesso, lerDados, publicar } from '../../lib/github'
+import { DADOS_PUBLICADOS, CHAVE_RASCUNHO, lerRascunho, calcularPontos, completarDados } from '../../lib/dados'
+import { verificarAcesso, lerDados, publicar, ConflitoPublicacao } from '../../lib/github'
 import TabEdicao from './TabEdicao'
 import TabTextos from './TabTextos'
 import TabRegras from './TabRegras'
@@ -168,35 +168,93 @@ export default function AdminPage({ showToast }) {
   )
 }
 
+const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+
+/** Aviso que bloqueia a publicação: por que o rascunho não pode ir para o site e o que fazer. */
+function AvisoConflito({ motivo, irParaBackup, descartar, ocupado }) {
+  return (
+    <div className="fc adm-conflito" role="alert">
+      <h4>{motivo === 'mudou'
+        ? 'Alguém publicou o site depois que você começou estas alterações'
+        : 'Não dá para saber em qual versão do site este rascunho começou'}</h4>
+      <p>
+        {motivo === 'mudou'
+          ? 'Se este rascunho fosse publicado, apagaria o que a outra pessoa fez. Por isso a publicação está bloqueada.'
+          : 'Ele foi salvo antes de uma atualização do painel. Para não correr o risco de apagar o trabalho de alguém, ele não pode ser publicado.'}
+      </p>
+      <ol>
+        <li>Baixe o backup do seu rascunho, para consultar o que você tinha feito.</li>
+        <li>Clique em “Descartar e carregar a versão atual”.</li>
+        <li>Refaça as suas alterações em cima da versão atual e publique.</li>
+      </ol>
+      <p className="adm-dica">Não restaure o backup inteiro: ele traria de volta a versão antiga e apagaria o trabalho da outra pessoa do mesmo jeito.</p>
+      <div className="factions">
+        <button className="btn-c" onClick={irParaBackup}>Ir para Backup</button>
+        <button className="btn-s" onClick={descartar} disabled={ocupado}>Descartar e carregar a versão atual</button>
+      </div>
+    </div>
+  )
+}
+
 function Painel({ cfg, showToast, sair }) {
+  const [rascunhoInicial] = useState(lerRascunho)
   const [publicado, setPublicado] = useState(() => completarDados(DADOS_PUBLICADOS))
-  const [dados, setDados] = useState(() => completarDados({ ...DADOS_PUBLICADOS, ...ler(CHAVE_RASCUNHO) }))
+  const [dados, setDados] = useState(() => completarDados({ ...DADOS_PUBLICADOS, ...rascunhoInicial?.dados }))
+  // Versão do GitHub que está carregada em `publicado` (null até ler, ou sem token).
+  const [versaoPublicada, setVersaoPublicada] = useState(null)
+  // Versão do GitHub em que o rascunho começou. Fica salva junto com o rascunho.
+  const [base, setBase] = useState(rascunhoInicial?.base ?? null)
+  // 'mudou' | 'desconhecida' | null: quando preenchido, a publicação fica bloqueada.
+  const [conflito, setConflito] = useState(null)
   const [aba, setAba] = useState('startups')
   const [publicando, setPublicando] = useState(false)
   const [carregando, setCarregando] = useState(Boolean(cfg))
 
-  const alterado = JSON.stringify(dados) !== JSON.stringify(publicado)
+  const alterado = !igual(dados, publicado)
 
-  // Busca a versão mais recente no GitHub (o site pode estar no meio de um deploy).
-  useEffect(() => {
-    if (!cfg) return
-    lerDados(cfg)
-      .then(remoto => {
-        const atual = completarDados(remoto)
-        setPublicado(atual)
-        if (!ler(CHAVE_RASCUNHO)) setDados(atual)
-      })
-      .catch(err => showToast('Não foi possível ler os dados do GitHub: ' + err.message))
-      .finally(() => setCarregando(false))
+  /** Lê a versão mais recente do GitHub. `substituir`: joga fora o rascunho e usa a versão lida. */
+  const carregar = useCallback(async substituir => {
+    setCarregando(true)
+    try {
+      const { dados: remoto, versao } = await lerDados(cfg)
+      const atual = completarDados(remoto)
+      const rascunho = substituir ? null : lerRascunho()
+      setPublicado(atual)
+      setVersaoPublicada(versao)
+      if (!rascunho || igual(completarDados({ ...atual, ...rascunho.dados }), atual)) {
+        // Sem rascunho (ou rascunho igual ao publicado): começa da versão atual.
+        setDados(atual)
+        setBase(versao)
+        setConflito(null)
+      } else if (!rascunho.base) {
+        setConflito('desconhecida')
+      } else if (rascunho.base !== versao) {
+        setConflito('mudou')
+      }
+    } catch (err) {
+      showToast('Não foi possível ler os dados do GitHub: ' + err.message)
+    } finally {
+      setCarregando(false)
+    }
   }, [cfg, showToast])
 
-  // Rascunho fica salvo no navegador até publicar ou descartar.
+  // Busca a versão mais recente no GitHub (o site pode estar no meio de um deploy).
+  useEffect(() => { if (cfg) carregar(false) }, [cfg, carregar])
+
+  // Rascunho fica salvo no navegador, junto com a base, até publicar ou descartar.
+  // Sem alterações, não há rascunho: a base passa a ser a versão carregada.
   useEffect(() => {
-    if (!alterado) { gravar(CHAVE_RASCUNHO, null); return }
-    if (!gravar(CHAVE_RASCUNHO, dados)) {
+    if (carregando) return
+    if (!alterado) {
+      gravar(CHAVE_RASCUNHO, null)
+      setBase(versaoPublicada)
+      setConflito(null) // sem alterações, não há o que perder
+      return
+    }
+    if (!gravar(CHAVE_RASCUNHO, { base, dados })) {
       showToast('O rascunho ficou grande demais para salvar no navegador. Publique para não perder as alterações.')
     }
-  }, [dados, alterado, showToast])
+  }, [dados, alterado, base, versaoPublicada, carregando, showToast])
 
   const alterar = useCallback((nome, valor) => {
     setDados(d => ({ ...d, [nome]: typeof valor === 'function' ? valor(d[nome]) : valor }))
@@ -207,19 +265,28 @@ function Painel({ cfg, showToast, sair }) {
     if (!window.confirm('Publicar as alterações no site? Ele atualiza em 1–2 minutos.')) return
     setPublicando(true)
     try {
-      const { dados: gravados } = await publicar(cfg, dados)
+      const { dados: gravados, versao } = await publicar(cfg, dados, base)
       gravar(CHAVE_RASCUNHO, null)
       setPublicado(gravados)
       setDados(gravados)
+      setVersaoPublicada(versao)
+      setBase(versao)
       showToast('Publicado! O site atualiza em 1–2 minutos.')
     } catch (err) {
-      showToast('Erro ao publicar: ' + err.message)
+      if (err instanceof ConflitoPublicacao) {
+        setConflito(err.motivo)
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      } else {
+        showToast('Erro ao publicar: ' + err.message)
+      }
     } finally { setPublicando(false) }
   }
 
   function descartar() {
     if (!window.confirm('Descartar todas as alterações não publicadas?')) return
-    setDados(publicado)
+    // Com token, recarrega do GitHub: a versão carregada ao abrir o painel pode já estar velha.
+    if (cfg) carregar(true)
+    else setDados(publicado)
   }
 
   const totalPts = dados.startups.reduce((s, x) => s + calcularPontos(x, dados.edicao).total, 0)
@@ -246,13 +313,18 @@ function Painel({ cfg, showToast, sair }) {
         </span>
         {alterado && (
           <span className="adm-pub-btns">
-            <button className="btn-c" onClick={descartar} disabled={publicando}>Descartar</button>
-            <button className="btn-s" onClick={onPublicar} disabled={publicando || !cfg}>
+            <button className="btn-c" onClick={descartar} disabled={publicando || carregando}>Descartar</button>
+            <button className="btn-s" onClick={onPublicar} disabled={publicando || carregando || !cfg || Boolean(conflito)}
+              title={conflito ? 'Publicação bloqueada: veja o aviso abaixo' : undefined}>
               {publicando ? 'Publicando...' : 'Publicar no site'}
             </button>
           </span>
         )}
       </div>
+
+      {conflito && (
+        <AvisoConflito motivo={conflito} irParaBackup={() => setAba('backup')} descartar={descartar} ocupado={carregando} />
+      )}
 
       <div className="astats">
         <div className="astat"><div className="astat-l">Edição</div><div className="astat-v">{dados.edicao.edicao}ª</div></div>
@@ -279,15 +351,19 @@ function Painel({ cfg, showToast, sair }) {
 
         <div className="adm-main" role="tabpanel">
           <IntroSecao aba={ABAS.find(t => t.id === aba)} />
-          {aba === 'edicao' && <TabEdicao {...props} />}
-          {aba === 'regras' && <TabRegras {...props} />}
-          {aba === 'textos' && <TabTextos {...props} />}
-          {aba === 'startups' && <TabStartups {...props} />}
-          {aba === 'importar' && <TabImportar {...props} irPara={setAba} />}
-          {aba === 'mentores' && <TabMentores {...props} programa="acelera" />}
-          {aba === 'tecnova' && <TabMentores {...props} programa="tecnova" />}
-          {aba === 'workshops' && <TabWorkshops {...props} />}
-          {aba === 'backup' && <TabBackup {...props} setDados={setDados} />}
+          {/* Só deixa editar depois de saber a versão do GitHub: é ela que vira a base do rascunho. */}
+          {carregando && <p className="adm-dica">Carregando a versão mais recente do GitHub...</p>}
+          {!carregando && <>
+            {aba === 'edicao' && <TabEdicao {...props} />}
+            {aba === 'regras' && <TabRegras {...props} />}
+            {aba === 'textos' && <TabTextos {...props} />}
+            {aba === 'startups' && <TabStartups {...props} />}
+            {aba === 'importar' && <TabImportar {...props} irPara={setAba} />}
+            {aba === 'mentores' && <TabMentores {...props} programa="acelera" />}
+            {aba === 'tecnova' && <TabMentores {...props} programa="tecnova" />}
+            {aba === 'workshops' && <TabWorkshops {...props} />}
+            {aba === 'backup' && <TabBackup {...props} setDados={setDados} />}
+          </>}
         </div>
       </div>
     </div>

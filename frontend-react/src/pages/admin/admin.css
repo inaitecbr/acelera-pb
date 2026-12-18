@@ -46,6 +46,8 @@
 .adm-etapa { display: grid; grid-template-columns: 1.2fr 1.2fr 1fr 1fr auto; gap: 8px; margin-bottom: 8px; align-items: center; }
 .adm-etapa-btns { display: flex; gap: 2px; white-space: nowrap; }
 .adm-perigo { border-color: rgba(255,107,107,.35); }
+.adm-conflito { border-color: rgba(255,107,107,.6); background: rgba(255,107,107,.08); }
+.adm-conflito ol { margin: .5rem 0 .75rem 1.25rem; line-height: 1.7; }
 
 @media (max-width: 768px) {
   .admin-panel { padding: 5rem 16px 2rem !important; }
