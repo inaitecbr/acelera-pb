@@ -26,17 +26,17 @@
 .rrow:hover,
 .rrow:focus-within {
   background: rgba(255, 255, 255, 0.04) !important;
-  box-shadow: inset 2px 0 0 rgba(250, 132, 0, 0.45) !important;
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--orange) 45%, transparent) !important;
   border-radius: 0 !important;
   transition: background 0.18s, box-shadow 0.18s !important;
 }
 
 .rrow.rrow--first {
-  background: rgba(250, 132, 0, 0.05) !important;
+  background: color-mix(in srgb, var(--orange) 5%, transparent) !important;
 }
 
 .rrow.rrow--first:hover {
-  background: rgba(250, 132, 0, 0.08) !important;
+  background: color-mix(in srgb, var(--orange) 8%, transparent) !important;
 }
 
 .rrow.expanded {
@@ -64,7 +64,7 @@
 .pod-shield:hover {
   transform: translateY(-4px) scale(1.02);
   box-shadow:
-    inset 0 2px 0 rgba(255, 186, 108, 0.301),
+    inset 0 2px 0 color-mix(in srgb, var(--orange-lt) 30%, transparent),
     inset 0 -2px 0 rgba(0, 0, 0, 0.263),
     0 28px 72px rgba(0, 0, 0, 0.55),
     0 12px 32px rgba(0, 0, 0, 0.35);
@@ -72,7 +72,7 @@
 
 /* 1º lugar: destaque por composição — fundo levemente alaranjado, sem glow */
 .pod.p1 .pod-shield {
-  background: rgba(250, 133, 0, 0.115) !important;
+  background: color-mix(in srgb, var(--orange) 11.5%, transparent) !important;
   border: 1px solid rgba(255, 255, 255, 0.096) !important;
   background-clip: unset;
   position: relative;
@@ -80,7 +80,7 @@
 
 /* ── Admin forms & gate ─────────────────────────────────────── */
 .gate-box {
-  background: rgba(14, 12, 30, 0.72) !important;
+  background: color-mix(in srgb, color-mix(in srgb, var(--bg-deep) 70%, black) 72%, transparent) !important;
   backdrop-filter: blur(40px) saturate(200%);
   -webkit-backdrop-filter: blur(40px) saturate(200%);
   border: 1px solid rgba(255, 255, 255, 0.10);
@@ -130,7 +130,7 @@
   transform: translateY(-1px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.32),
-    0 8px 24px rgba(255, 120, 30, 0.45);
+    0 8px 24px color-mix(in srgb, var(--orange) 45%, transparent);
 }
 .btn-p:active {
   transform: translateY(0);
@@ -138,7 +138,7 @@
 
 /* ── Ranking header glass band ──────────────────────────────── */
 .rk-header {
-  background: rgba(10, 8, 25, 0.3);
+  background: color-mix(in srgb, color-mix(in srgb, var(--bg-deep) 70%, black) 30%, transparent);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
@@ -224,16 +224,16 @@ select.fc-inp {
 }
 .fc-inp:focus,
 select.fc-inp:focus {
-  border-color: rgba(255, 130, 50, 0.6) !important;
+  border-color: color-mix(in srgb, var(--orange) 60%, transparent) !important;
   box-shadow:
     inset 0 1px 3px rgba(0, 0, 0, 0.20),
-    0 0 0 3px rgba(255, 130, 50, 0.15);
+    0 0 0 3px color-mix(in srgb, var(--orange) 15%, transparent);
   outline: none;
 }
 
 /* ── Toast notification ─────────────────────────────────────── */
 #toast {
-  background: rgba(20, 16, 40, 0.88) !important;
+  background: color-mix(in srgb, color-mix(in srgb, var(--bg-deep) 70%, black) 88%, transparent) !important;
   backdrop-filter: blur(24px) saturate(200%);
   -webkit-backdrop-filter: blur(24px) saturate(200%);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -376,11 +376,11 @@ select.fc-inp:focus {
     0 10px 28px rgba(0, 0, 0, 0.22) !important;
 }
 .ws-card.today {
-  border-color: rgba(250, 132, 0, 0.25) !important;
-  background: rgba(250, 132, 0, 0.04) !important;
+  border-color: color-mix(in srgb, var(--orange) 25%, transparent) !important;
+  background: color-mix(in srgb, var(--orange) 4%, transparent) !important;
   box-shadow:
     inset 0 1.5px 0 rgba(255, 255, 255, 0.10),
-    0 4px 16px rgba(250, 132, 0, 0.08) !important;
+    0 4px 16px color-mix(in srgb, var(--orange) 8%, transparent) !important;
 }
 
 /* ── Admin stats (.astat) → glass ───────────────────────────── */
@@ -446,26 +446,26 @@ select.fc-inp:focus {
 
 /* ── Cronograma: corpo do item ativo/concluído com glass sutil ── */
 .crono-h-item.active .crono-h-body {
-  background: rgba(250, 132, 0, 0.06);
+  background: color-mix(in srgb, var(--orange) 6%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(250, 132, 0, 0.18);
+  border: 1px solid color-mix(in srgb, var(--orange) 18%, transparent);
   border-radius: 10px;
   padding: 6px 10px;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.10),
-    0 4px 16px rgba(250, 132, 0, 0.08);
+    0 4px 16px color-mix(in srgb, var(--orange) 8%, transparent);
 }
 .crono-h-item.finish .crono-h-body {
-  background: rgba(245, 200, 66, 0.05);
+  background: color-mix(in srgb, var(--gold) 5%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(245, 200, 66, 0.16);
+  border: 1px solid color-mix(in srgb, var(--gold) 16%, transparent);
   border-radius: 10px;
   padding: 6px 10px;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.10),
-    0 4px 16px rgba(245, 200, 66, 0.06);
+    0 4px 16px color-mix(in srgb, var(--gold) 6%, transparent);
 }
 .crono-h-item.done .crono-h-body {
   opacity: 0.65;
@@ -481,10 +481,10 @@ select.fc-inp:focus {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
 }
 .atab.on {
-  background: rgba(250, 132, 0, 0.08) !important;
+  background: color-mix(in srgb, var(--orange) 8%, transparent) !important;
   box-shadow:
     inset 0 1.5px 0 rgba(255, 255, 255, 0.12),
-    inset 0 -2px 0 rgba(250, 132, 0, 0.45) !important;
+    inset 0 -2px 0 color-mix(in srgb, var(--orange) 45%, transparent) !important;
 }
 
 /* ── Histórico: linhas com glass hover ───────────────────────── */
@@ -496,7 +496,7 @@ select.fc-inp:focus {
 }
 .hrow:hover {
   background: rgba(255, 255, 255, 0.04) !important;
-  box-shadow: inset 2px 0 0 rgba(250, 132, 0, 0.35) !important;
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--orange) 35%, transparent) !important;
   transform: translateX(3px);
 }
 .hrow:last-child {
@@ -544,8 +544,8 @@ select.fc-inp:focus {
 
 .rk3d-page {
   background:
-    radial-gradient(1100px 640px at 50% 2%, #17434f 0%, #0D2E38 46%, #071820 100%),
-    linear-gradient(180deg, #08232c, #061820);
+    radial-gradient(1100px 640px at 50% 2%, color-mix(in srgb, var(--bg) 88%, var(--accent)) 0%, var(--bg) 46%, color-mix(in srgb, var(--bg-deep) 80%, black) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 78%, black), color-mix(in srgb, var(--bg-deep) 80%, black));
   overflow: hidden;
 }
 
@@ -603,11 +603,11 @@ select.fc-inp:focus {
   pointer-events: none;
   opacity: .33;
   background:
-    linear-gradient(90deg, transparent 0 10%, rgba(96, 196, 216, .28) 10.3% 10.6%, transparent 10.9% 100%),
-    linear-gradient(0deg, transparent 0 22%, rgba(96, 196, 216, .22) 22.4% 22.8%, transparent 23.2% 100%),
-    radial-gradient(circle at 18% 42%, rgba(96, 196, 216, .7) 0 2px, transparent 3px),
-    radial-gradient(circle at 42% 62%, rgba(250, 132, 0, .5) 0 2px, transparent 3px),
-    radial-gradient(circle at 76% 38%, rgba(96, 196, 216, .65) 0 2px, transparent 3px);
+    linear-gradient(90deg, transparent 0 10%, color-mix(in srgb, var(--accent) 28%, transparent) 10.3% 10.6%, transparent 10.9% 100%),
+    linear-gradient(0deg, transparent 0 22%, color-mix(in srgb, var(--accent) 22%, transparent) 22.4% 22.8%, transparent 23.2% 100%),
+    radial-gradient(circle at 18% 42%, color-mix(in srgb, var(--accent) 70%, transparent) 0 2px, transparent 3px),
+    radial-gradient(circle at 42% 62%, color-mix(in srgb, var(--orange) 50%, transparent) 0 2px, transparent 3px),
+    radial-gradient(circle at 76% 38%, color-mix(in srgb, var(--accent) 65%, transparent) 0 2px, transparent 3px);
   background-size: 120px 80px, 140px 70px, 100% 100%, 100% 100%, 100% 100%;
   mask-image: radial-gradient(ellipse at 50% 50%, black 0%, transparent 72%);
 }
@@ -620,10 +620,10 @@ select.fc-inp:focus {
   pointer-events: none;
   opacity: .18;
   background:
-    radial-gradient(circle at 8% 22%, rgba(96, 196, 216, .65) 0 2px, transparent 3px),
-    radial-gradient(circle at 87% 16%, rgba(250, 132, 0, .55) 0 2px, transparent 3px),
-    linear-gradient(115deg, transparent 0 34%, rgba(96, 196, 216, .18) 34.1% 34.35%, transparent 34.5% 100%),
-    linear-gradient(72deg, transparent 0 64%, rgba(245, 200, 66, .16) 64.1% 64.35%, transparent 64.5% 100%);
+    radial-gradient(circle at 8% 22%, color-mix(in srgb, var(--accent) 65%, transparent) 0 2px, transparent 3px),
+    radial-gradient(circle at 87% 16%, color-mix(in srgb, var(--orange) 55%, transparent) 0 2px, transparent 3px),
+    linear-gradient(115deg, transparent 0 34%, color-mix(in srgb, var(--accent) 18%, transparent) 34.1% 34.35%, transparent 34.5% 100%),
+    linear-gradient(72deg, transparent 0 64%, color-mix(in srgb, var(--gold) 16%, transparent) 64.1% 64.35%, transparent 64.5% 100%);
 }
 
 .rk3d-podium#podium-area {
@@ -674,13 +674,13 @@ select.fc-inp:focus {
   transform-origin: 50% 100%;
   filter:
     drop-shadow(0 18px 13px rgba(0, 0, 0, .5))
-    drop-shadow(0 0 10px rgba(96, 196, 216, .12));
+    drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 12%, transparent));
 }
 
 .rk3d-pod-1 .rk3d-persona {
   filter:
     drop-shadow(0 20px 16px rgba(0, 0, 0, .5))
-    drop-shadow(0 0 16px rgba(245, 200, 66, .16));
+    drop-shadow(0 0 16px color-mix(in srgb, var(--gold) 16%, transparent));
 }
 
 .rk3d-list-head {
@@ -845,13 +845,13 @@ select.fc-inp:focus {
 }
 
 .rk3d-item-box.count {
-  background: linear-gradient(135deg, #FA8400, #FF9B26);
-  box-shadow: 0 3px 8px rgba(250, 132, 0, .35);
+  background: linear-gradient(135deg, var(--orange), var(--orange-lt));
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--orange) 35%, transparent);
 }
 
 .rk3d-item-box.yes {
-  background: linear-gradient(135deg, #00C08B, #00A578);
-  box-shadow: 0 3px 8px rgba(0, 192, 139, .3);
+  background: linear-gradient(135deg, var(--green), color-mix(in srgb, var(--green) 85%, black));
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--green) 30%, transparent);
   font-size: 14px;
 }
 
@@ -955,7 +955,7 @@ select.fc-inp:focus {
 .rk3d-bar {
   height: 100%;
   border-radius: 99px;
-  background: linear-gradient(90deg, rgba(250, 132, 0, .5), #FA8400);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--orange) 50%, transparent), var(--orange));
   transition: width .8s cubic-bezier(.25, .8, .25, 1);
 }
 
@@ -1044,5 +1044,5 @@ select.fc-inp:focus {
 
 /* ── Aviso de pré-visualização (admin) ───────────────────────── */
 .previa-aviso{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;max-width:calc(100% - 32px);
-  padding:10px 16px;border-radius:12px;background:#FA8400;color:#fff;font-size:13px;font-weight:600;
+  padding:10px 16px;border-radius:12px;background:var(--orange);color:#fff;font-size:13px;font-weight:600;
   box-shadow:0 8px 24px rgba(0,0,0,.35);text-align:center}

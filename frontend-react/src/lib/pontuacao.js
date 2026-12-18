@@ -18,7 +18,7 @@ export const TIPOS_CRITERIO = [
   { value: 'sim_nao', label: 'Sim ou não' },
 ]
 
-export const COR_AJUSTES = '#F5C842'
+export const COR_AJUSTES = 'var(--gold)' // cor do tema (site.tema.cores.gold)
 
 // Padrões: fonte única em src/padroes/edicao.json (usados só quando a edição publicada não tem a lista).
 export const CATEGORIAS_PADRAO = EDICAO_PADRAO.categorias

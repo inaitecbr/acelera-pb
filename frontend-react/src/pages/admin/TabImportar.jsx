@@ -126,7 +126,7 @@ export default function TabImportar({ dados, alterar, showToast, irPara }) {
                 {linhas.map((l, i) => (
                   <tr key={i}>
                     <td className="td-n">{l.nome}</td>
-                    <td>{l.atual ? l.atual.name : <span style={{ color: '#F5C842' }}>{criarNovas ? 'nova startup' : 'não encontrada (ignorada)'}</span>}</td>
+                    <td>{l.atual ? l.atual.name : <span style={{ color: 'var(--gold)' }}>{criarNovas ? 'nova startup' : 'não encontrada (ignorada)'}</span>}</td>
                     {mapeados.map(c => <td key={c.id}>{exibir(c, l.valores[c.id])}</td>)}
                     <td style={{ opacity: .6 }}>{l.ptsAntes ?? '—'}</td>
                     <td className="td-pt">{l.atual || criarNovas ? l.ptsDepois : '—'}</td>

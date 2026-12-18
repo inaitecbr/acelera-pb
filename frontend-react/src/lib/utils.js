@@ -1,9 +1,3 @@
-export const RKPAL = [
-  '#E86060','#45D6A2','#FFD040','#60A8F0','#FF8A80',
-  '#AB8BE0','#60C4BF','#FFB04A','#F07090','#90D060',
-  '#60C0F4','#FF9050',
-]
-
 export function getInitials(name) {
   return (name || '')
     .trim()

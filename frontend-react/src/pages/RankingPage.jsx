@@ -1,11 +1,10 @@
 import { useMemo } from 'react'
-import { RKPAL } from '../lib/utils'
 import { useDados } from '../lib/dados'
 import Podium from '../components/ranking/Podium'
 import RankingCard from '../components/ranking/RankingCard'
 
 export default function RankingPage() {
-  const { edicao: EDICAO, site, ui, startups, concluida: CONCLUIDA, t, data, rotuloEdicao: edicao, contarStartups } = useDados()
+  const { edicao: EDICAO, site, ui, startups, concluida: CONCLUIDA, t, data, rotuloEdicao: edicao, contarStartups, corPaleta } = useDados()
   const atualizado = EDICAO.atualizadoEm ? new Date(EDICAO.atualizadoEm).toLocaleDateString('pt-BR') : ''
 
   const maxPts = startups[0]?.pts || 0
@@ -54,7 +53,7 @@ export default function RankingPage() {
               key={startup.id}
               startup={startup}
               index={index}
-              accentColor={RKPAL[index % RKPAL.length]}
+              accentColor={corPaleta(index)}
             />
           ))}
         </div>

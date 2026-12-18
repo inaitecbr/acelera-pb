@@ -2,7 +2,8 @@
   "tituloAba": "{programa}",
   "imagens": {
     "logo": "logo.png",
-    "fundoHero": ""
+    "fundoHero": "",
+    "compartilhamento": "INA_LOGO_09.jpg"
   },
   "hero": {
     "titulo1": "Acelera",
@@ -83,7 +84,9 @@
     "titulo2": "ao longo da jornada de inovação",
     "sub": "Sessões individuais de uma hora. Escolha um especialista com agenda aberta na sua área prioritária e confirme direto o horário.",
     "vazio": "Nenhuma agenda aberta no momento. Em breve novos horários.",
-    "rodape": "Programa {tecnova} — INAITEC"
+    "rodape": "Programa {tecnova} — INAITEC",
+    "seoTitulo": "Especialistas INAITEC para destravar etapas técnicas do seu projeto",
+    "seoDescricao": "Sessões individuais de uma hora. Escolha um especialista com agenda aberta na sua área prioritária e confirme direto o horário."
   },
   "rodape": {
     "descricao": "Programa de aceleração de startups do ecossistema Pedra Branca.\nHub de Inovação e Tecnologia — INAITEC",
@@ -233,5 +236,43 @@
       "ariaLinkedin": "LinkedIn",
       "ariaInstagram": "Instagram"
     }
+  },
+  "tema": {
+    "cores": {
+      "orange": "#FA8400",
+      "orange-lt": "#FF9B26",
+      "green": "#00C08B",
+      "accent": "#60C4D8",
+      "bg": "#0D2E38",
+      "bg-deep": "#091E28",
+      "teal-800": "#0F3441",
+      "gold": "#F5C842",
+      "silver": "#B0C8CC",
+      "bronze": "#FA8400"
+    },
+    "estagios": [
+      "#60C4D8",
+      "#00C08B",
+      "#FF9B26",
+      "#C4B5FD"
+    ],
+    "paleta": [
+      "#E86060",
+      "#45D6A2",
+      "#FFD040",
+      "#60A8F0",
+      "#FF8A80",
+      "#AB8BE0",
+      "#60C4BF",
+      "#FFB04A",
+      "#F07090",
+      "#90D060",
+      "#60C0F4",
+      "#FF9050"
+    ]
+  },
+  "seo": {
+    "descricao": "{programa} · Ranking da gamificação do programa de aceleração de startups do INAITEC",
+    "urlSite": ""
   }
 }

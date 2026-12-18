@@ -44,6 +44,16 @@ export default function App() {
 
   useEffect(() => { document.title = dados.t(dados.site.tituloAba || '{programa}') }, [dados])
 
+  // Cores da marca (site.tema.cores) viram variáveis CSS: --orange, --green, --bg...
+  // O CSS usa só essas variáveis, então trocar uma cor no admin muda o site inteiro.
+  const cores = dados.site.tema?.cores
+  useEffect(() => {
+    const raiz = document.documentElement.style
+    for (const [nome, cor] of Object.entries(cores || {})) {
+      if (typeof cor === 'string' && cor) raiz.setProperty(`--${nome}`, cor)
+    }
+  }, [cores])
+
   return (
     <DadosContext.Provider value={dados}>
       {PREVIA && (

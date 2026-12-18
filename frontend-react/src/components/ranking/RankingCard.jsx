@@ -30,7 +30,7 @@ export default function RankingCard({ startup, index, accentColor }) {
           {rankLabel}
         </div>
 
-        <div className="rk3d-avatar" style={{ background: `linear-gradient(135deg, ${accentColor}, #FA8400)` }}>
+        <div className="rk3d-avatar" style={{ background: `linear-gradient(135deg, ${accentColor}, var(--orange))` }}>
           {startup.foto && <img src={img(startup.foto)} alt="" />}
           {!startup.foto && <span>{getInitials(nome)}</span>}
         </div>
@@ -45,7 +45,7 @@ export default function RankingCard({ startup, index, accentColor }) {
         </div>
 
         <div className="rk3d-score">
-          <div className="rk3d-pts" style={{ color: rank === 1 ? '#F5C842' : '#fff' }}>
+          <div className="rk3d-pts" style={{ color: rank === 1 ? 'var(--gold)' : '#fff' }}>
             {pontos(pts)}
           </div>
           <div className="rk3d-level" style={{ color: level.cor }}>

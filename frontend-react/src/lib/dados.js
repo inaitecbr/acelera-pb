@@ -41,14 +41,26 @@ export {
   TIPOS_CRITERIO, CATEGORIAS_PADRAO, CRITERIOS_PADRAO, ESTAGIOS_PADRAO, NIVEIS_PADRAO,
 } from './pontuacao'
 
+/**
+ * Cor do estágio N: as do tema (site.tema.estagios) e, depois delas, cores geradas que não se repetem
+ * (cada uma gira o matiz pelo "ângulo de ouro", 137,5°, que espalha as cores sem voltar ao mesmo tom).
+ */
+export function corEstagio(tema, n) {
+  const lista = tema?.estagios || []
+  if (n >= 1 && n <= lista.length) return lista[n - 1]
+  const extra = Math.max(1, n - lista.length)
+  return `hsl(${Math.round((extra * 137.508 + 20) % 360)} 70% 72%)`
+}
+
 /** Nome do estágio N (1, 2, 3...) da edição. */
 export const nomeEstagio = (edicao, n) => edicao.estagios?.[n - 1] || `Estágio ${n}`
 
 // ── Níveis ───────────────────────────────────────────────────────────────────
 
 // Estilo de cada nível pela posição (1º, 2º, 3º...). Do 4º em diante usa o dourado.
+// As cores são variáveis CSS do tema (site.tema.cores), então mudam junto com a marca.
 const NIVEL_CLASSE = ['lv-exp', 'lv-con', 'lv-des', 'lv-eli']
-const NIVEL_COR = ['#B0C8CC', '#00C08B', '#FA8400', '#F5C842']
+const NIVEL_COR = ['var(--silver)', 'var(--green)', 'var(--orange)', 'var(--gold)']
 
 /** Nível de uma pontuação: { n: nome, c: classe CSS, cor }. */
 export function nivelDe(pts, niveis = NIVEIS_PADRAO) {
@@ -150,6 +162,10 @@ export function derivar(bruto) {
     mentoresDoPrograma: (programa = 'acelera') => raw.mentores.filter(m => (m.programa || 'acelera') === programa),
     t,
     nivel: pts => nivelDe(pts, niveis),
+    /** Cor do estágio N (ver corEstagio). */
+    corEstagio: n => corEstagio(site.tema, n),
+    /** Cor de destaque da posição i no ranking (site.tema.paleta, repete em ciclo). */
+    corPaleta: i => { const p = site.tema?.paleta || []; return p.length ? p[i % p.length] : 'var(--accent)' },
     /** "6ª Edição", no formato definido em interface.formatoEdicao. */
     rotuloEdicao: valores['{edicao}'],
     /** Data dd/mm/aaaa (ou dd/mm); sem data, o texto de interface.dataVazia. */

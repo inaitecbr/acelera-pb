@@ -14,7 +14,7 @@ function Persona({ startup }) {
     height: '100%',
     objectFit: startup.foto ? 'cover' : 'contain',
     borderRadius: startup.foto ? sc(28) : 0,
-    filter: 'drop-shadow(0 18px 13px rgba(0,0,0,.35)) drop-shadow(0 0 14px rgba(96,196,216,.18))',
+    filter: 'drop-shadow(0 18px 13px rgba(0,0,0,.35)) drop-shadow(0 0 14px color-mix(in srgb, var(--accent) 18%, transparent))',
     transform: 'translateZ(0)',
     opacity: 0.98,
   }
@@ -45,9 +45,9 @@ function Persona({ startup }) {
           borderRadius: '50%',
           border: '2px solid rgba(255,255,255,.35)',
           background:
-            'radial-gradient(circle at 50% 40%, rgba(96,196,216,.18) 0%, rgba(255,255,255,.06) 35%, rgba(0,0,0,0) 72%)',
+            'radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--accent) 18%, transparent) 0%, rgba(255,255,255,.06) 35%, rgba(0,0,0,0) 72%)',
           boxShadow:
-            'inset 0 0 0 1px rgba(255,255,255,.08), 0 0 26px rgba(96,196,216,.18)',
+            'inset 0 0 0 1px rgba(255,255,255,.08), 0 0 26px color-mix(in srgb, var(--accent) 18%, transparent)',
           color: '#fff',
           fontWeight: 900,
           fontSize: sc(34),
@@ -68,8 +68,8 @@ function PodCard({ startup, rank }) {
   const pts = pontos(startup.pts)
 
   // aparência por rank (teal/dark)
-  const rankAccent = rank === 1 ? '#F5C842' : rank === 2 ? '#B0C8CC' : '#FA8400'
-  const rankPts = rank === 1 ? '#F5C842' : rank === 2 ? '#DCE8EA' : '#FF9B26'
+  const rankAccent = rank === 1 ? 'var(--gold)' : rank === 2 ? 'var(--silver)' : 'var(--bronze)'
+  const rankPts = rank === 1 ? 'var(--gold)' : rank === 2 ? 'color-mix(in srgb, var(--silver) 55%, white)' : 'color-mix(in srgb, var(--bronze) 80%, white)'
 
   return (
     <div
@@ -201,7 +201,7 @@ function PodCard({ startup, rank }) {
             height: sc(rank === 1 ? 86 : 76),
             borderRadius: '50%',
             background:
-              `radial-gradient(ellipse at 50% 60%, rgba(96,196,216,.35) 0%, rgba(96,196,216,.14) 30%, transparent 68%),
+              `radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--accent) 35%, transparent) 0%, color-mix(in srgb, var(--accent) 14%, transparent) 30%, transparent 68%),
                radial-gradient(ellipse at 50% 45%, color-mix(in srgb, ${rankAccent} 18%, transparent) 0%, transparent 55%)`,
             filter: 'blur(10px) saturate(1.25)',
             opacity: 0.95,

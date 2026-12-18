@@ -1,4 +1,8 @@
+import { useId } from 'react'
 import { MARCADORES } from '../../lib/dados'
+import SITE_PADRAO from '../../padroes/site.json'
+
+const TEMA_PADRAO = SITE_PADRAO.tema
 import { Campo, FotoInput } from './campos'
 
 // O que cada texto é e onde aparece no site (mostrado abaixo do nome do campo).
@@ -51,6 +55,10 @@ const DESCRICOES = {
   'rodape.tituloLinks': 'Título da última coluna de links do rodapé.',
   'rodape.copyright': 'Linha de direitos no fim da página. {anoAtual} vira o ano de hoje.',
   'rodape.credito': 'Assinatura no canto inferior direito.',
+  'seo.descricao': 'Texto de 1 ou 2 frases (até ~160 caracteres) que aparece no Google e no cartão do link.',
+  'seo.urlSite': 'Só preencha se o site tiver domínio próprio (ex.: https://acelera.inaitec.com.br/). Vazio: usa o endereço do GitHub Pages.',
+  'tecnova.seoTitulo': 'Título do cartão quando alguém compartilha o link /tecnova.html.',
+  'tecnova.seoDescricao': 'Descrição do cartão quando alguém compartilha o link /tecnova.html.',
   // Interface
   'interface.formatoEdicao': 'Como o número da edição aparece em todo o site. {n} vira “6ª”.',
   'interface.dataVazia': 'Texto no lugar de uma data que ainda não foi preenchida (Demo Day, workshops).',
@@ -100,6 +108,36 @@ function gravarEm(obj, [k, ...resto], valor) {
   const atual = Array.isArray(obj) ? [...obj] : { ...obj }
   atual[k] = resto.length ? gravarEm(obj?.[k] ?? {}, resto, valor) : valor
   return atual
+}
+
+/** Cores da marca: [variável CSS, nome no admin, onde aparece]. */
+const CORES_TEMA = [
+  ['orange', 'Cor principal', 'Botões, títulos em destaque, números do topo, links.'],
+  ['orange-lt', 'Cor principal (clara)', 'Fim dos degradês e textos sobre fundo escuro.'],
+  ['green', 'Cor de sucesso', 'Itens concluídos, agenda aberta, destaques positivos.'],
+  ['accent', 'Cor de apoio', 'Detalhes, brilhos do pódio, agenda “em breve”.'],
+  ['bg', 'Fundo', 'Fundo principal de todas as páginas.'],
+  ['bg-deep', 'Fundo escuro', 'Fundo do rodapé, faixas e painéis.'],
+  ['teal-800', 'Fundo de cartões', 'Cartões e painéis sobre o fundo.'],
+  ['gold', '1º lugar / ouro', 'Pódio, 1º do ranking, ajustes manuais.'],
+  ['silver', '2º lugar / prata', 'Pódio e nível inicial.'],
+  ['bronze', '3º lugar / bronze', 'Pódio.'],
+]
+
+/** Campo de cor: seletor + código (ex.: #FA8400). */
+function CampoCor({ label, valor, onChange, dica }) {
+  const id = useId()
+  const valido = /^#[0-9a-f]{6}$/i.test(valor || '')
+  return (
+    <div className="fg adm-cor-campo">
+      <label className="fl" htmlFor={id}>{label}</label>
+      {dica && <small className="adm-desc">{dica}</small>}
+      <span className="adm-cor-linha">
+        <input id={id} className="adm-cor" type="color" value={valido ? valor : '#000000'} onChange={e => onChange(e.target.value.toUpperCase())} />
+        <input className="fc-inp" value={valor || ''} onChange={e => onChange(e.target.value)} aria-label={`${label} (código da cor)`} maxLength={7} />
+      </span>
+    </div>
+  )
 }
 
 /** Itens do menu, na ordem em que aparecem no site. */
@@ -186,7 +224,21 @@ export default function TabTextos({ dados, alterar, showToast }) {
             dica="Imagem atrás do título da home. Opcional: sem foto, usa o fundo padrão. Imagens grandes são reduzidas automaticamente." />
         </div>
         <Campo label="Título da aba do navegador" valor={site.tituloAba} onChange={v => alterar('site', s => ({ ...s, tituloAba: v }))}
-          dica="Nome que aparece na aba do navegador e nos favoritos." />
+          dica="Nome que aparece na aba do navegador, nos favoritos, no Google e quando o link é compartilhado." />
+      </Grupo>
+
+      <Grupo titulo="Google e compartilhamento" descricao="O que aparece no Google e no cartão do link quando alguém compartilha o site no WhatsApp, LinkedIn etc.">
+        <p className="adm-dica">Estes itens entram no site no próximo deploy (1–2 minutos depois de publicar). A pré-visualização não mostra, porque eles ficam fora da página.
+          O ícone da aba é o próprio logo.</p>
+        {CI('seo.descricao', 'Descrição', area)}
+        <FotoInput label="Imagem do cartão de compartilhamento" valor={site.imagens?.compartilhamento} redondo={false} semCorte maxLado={1200} showToast={showToast}
+          onChange={v => alterar('site', s => ({ ...s, imagens: { ...s.imagens, compartilhamento: v } }))}
+          dica="Ideal: 1200 × 630 px. Sem imagem, o cartão aparece só com texto." />
+        {CI('seo.urlSite', 'Endereço do site (opcional)')}
+        <div className="frow f2">
+          {CI('tecnova.seoTitulo', 'Página Tecnova: título')}
+          {CI('tecnova.seoDescricao', 'Página Tecnova: descrição')}
+        </div>
       </Grupo>
 
       <Grupo titulo="Home — topo" descricao="A primeira tela da home: título grande, frase de apresentação e os números em destaque.">
@@ -282,6 +334,33 @@ export default function TabTextos({ dados, alterar, showToast }) {
         </div>
         {C('tecnova', 'sub', 'Texto', area)}
         {C('tecnova', 'vazio', 'Mensagem quando não há agenda aberta')}
+      </Grupo>
+
+      <Grupo titulo="Cores da marca" descricao="Cores usadas em todo o site: botões, destaques, fundo, pódio, níveis, estágios das startups e avatares do ranking.">
+        <p className="adm-dica">Use a <b>Pré-visualizar</b> para conferir o contraste antes de publicar: texto branco precisa continuar legível sobre o fundo.</p>
+        <div className="adm-cores">
+          {CORES_TEMA.map(([nome, label, dica]) => (
+            <CampoCor key={nome} label={label} dica={dica} valor={ler(site, `tema.cores.${nome}`)}
+              onChange={setCaminho(`tema.cores.${nome}`)} />
+          ))}
+        </div>
+        <span className="fl">Estágios das startups</span>
+        <small className="adm-desc">Uma cor por estágio, na ordem da aba Regras. Do {(site.tema?.estagios?.length || 0) + 1}º estágio em diante, as cores são geradas automaticamente, sem repetir.</small>
+        <div className="adm-cores">
+          {(site.tema?.estagios || []).map((cor, i) => (
+            <CampoCor key={i} label={`Estágio ${i + 1}`} valor={cor} onChange={setCaminho(`tema.estagios.${i}`)} />
+          ))}
+        </div>
+        <span className="fl">Paleta de destaque</span>
+        <small className="adm-desc">Cores dos avatares no ranking (em ciclo, pela posição) e sugestões para categorias novas.</small>
+        <div className="adm-cores">
+          {(site.tema?.paleta || []).map((cor, i) => (
+            <CampoCor key={i} label={`Cor ${i + 1}`} valor={cor} onChange={setCaminho(`tema.paleta.${i}`)} />
+          ))}
+        </div>
+        <button type="button" className="btn-c" onClick={() => {
+          if (window.confirm('Voltar todas as cores para as originais do site?')) alterar('site', s => ({ ...s, tema: TEMA_PADRAO }))
+        }}>Voltar às cores originais</button>
       </Grupo>
 
       <Grupo titulo="Interface (menu, botões, mensagens)"

@@ -7,7 +7,7 @@ export default function HomePage({ navigate }) {
   const heroRef = useRef(null)
   const glowRef = useRef(null)
   const spotRef = useRef(null)
-  const { edicao: EDICAO, site, ui, startups, concluida, t, nivel, rotuloEdicao: edicao, data, pontos, nomeStartup } = useDados()
+  const { edicao: EDICAO, site, ui, startups, concluida, t, nivel, rotuloEdicao: edicao, data, pontos, nomeStartup, corEstagio } = useDados()
   const demoDay = data(EDICAO.demoDay)
   const daysLeft = diasAte(EDICAO.demoDay)
   const anosInaitec = new Date().getFullYear() - EDICAO.anoFundacaoInaitec
@@ -177,7 +177,7 @@ export default function HomePage({ navigate }) {
                 >
                   <div className="chip-n">{nomeStartup(s)}</div>
                   <div className="chip-a">{s.area}</div>
-                  <span className={`chip-s st${((s.stage - 1) % 4 + 4) % 4 + 1}`} title={nomeEstagio(EDICAO, s.stage)}>Est. {s.stage}</span>
+                  <span className="chip-s" style={{ '--cor-estagio': corEstagio(s.stage) }} title={nomeEstagio(EDICAO, s.stage)}>Est. {s.stage}</span>
                 </div>
               )
             })}

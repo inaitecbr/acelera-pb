@@ -4,8 +4,8 @@ import { novoId } from '../../lib/utils'
 import { Campo, Selecao, FotoInput, Cabecalho, salvarItem, removerItem } from './campos'
 
 const COR_STATUS = {
-  aberta: ['rgba(34,197,94,0.18)', '#4ade80'],
-  em_breve: ['rgba(74,158,224,0.18)', '#60b4f0'],
+  aberta: ['color-mix(in srgb, var(--green) 18%, transparent)', 'var(--green)'],
+  em_breve: ['color-mix(in srgb, var(--accent) 18%, transparent)', 'var(--accent)'],
   fechada: ['rgba(255,255,255,0.08)', 'rgba(255,255,255,0.4)'],
 }
 

@@ -1,8 +1,6 @@
 import { NIVEIS_PADRAO, TIPOS_CRITERIO } from '../../lib/dados'
 import { novoId } from '../../lib/utils'
 
-const CORES_SUGERIDAS = ['#60C4D8', '#00C08B', '#FA8400', '#F5C842', '#AB8BE0', '#E86060', '#60A8F0', '#90D060']
-
 /** Botões ↑ ↓ ✕ de uma linha. */
 function Acoes({ onMover, onRemover, podeRemover = true, motivo }) {
   return (
@@ -21,6 +19,8 @@ const mover = (lista, i, d) => {
 
 export default function TabRegras({ dados, alterar }) {
   const ed = dados.edicao
+  // Cores sugeridas para categorias novas: a paleta do tema (site.tema.paleta).
+  const CORES_SUGERIDAS = dados.site.tema?.paleta?.length ? dados.site.tema.paleta : ['#60C4D8']
   const setEd = (campo, fn) => alterar('edicao', e => ({ ...e, [campo]: fn(e[campo]) }))
   const setLinha = (campo, i, k, v) => setEd(campo, l => l.map((x, j) => (j === i ? { ...x, [k]: v } : x)))
 
