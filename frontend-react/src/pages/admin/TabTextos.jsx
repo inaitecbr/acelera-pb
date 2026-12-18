@@ -240,7 +240,7 @@ export default function TabTextos({ dados, alterar, showToast }) {
       </Grupo>
 
       <Grupo titulo="Google e compartilhamento" descricao="O que aparece no Google e no cartão do link quando alguém compartilha o site no WhatsApp, LinkedIn etc.">
-        <p className="adm-dica">Estes itens entram no site no próximo deploy (1–2 minutos depois de publicar). A pré-visualização não mostra, porque eles ficam fora da página.
+        <p className="adm-dica">Estes itens entram no site no próximo deploy (uns 3 minutos depois de publicar). A pré-visualização não mostra, porque eles ficam fora da página.
           O ícone da aba é o próprio logo.</p>
         {CI('seo.descricao', 'Descrição', area)}
         <FotoInput label="Imagem do cartão de compartilhamento" valor={site.imagens?.compartilhamento} redondo={false} semCorte maxLado={1200} showToast={showToast}

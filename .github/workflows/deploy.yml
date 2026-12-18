@@ -1,47 +1,80 @@
+# Publica o site no GitHub Pages a cada mudança na branch main
+# (inclusive cada "Publicar" do painel admin, que grava um commit na main).
+#
+# São duas etapas, uma depois da outra:
+#   1. "Testar e montar o site": instala, roda os testes de unidade, monta o site (pasta dist/)
+#      e abre as páginas num navegador para conferir que nada quebrou.
+#   2. "Colocar no ar": só começa se a etapa 1 terminou sem nenhuma falha.
+# Se algum teste falhar, a etapa 2 nem começa: o site continua na versão anterior.
+# O que houve aparece na aba Actions do repositório (X vermelho na execução que falhou).
+
 name: Deploy para GitHub Pages
 
 on:
   push:
     branches: [main]
+  workflow_dispatch: # permite rodar de novo à mão pela aba Actions ("Run workflow")
 
 permissions:
   contents: read
   pages: write
   id-token: write
 
+# Duas publicações seguidas: a mais nova cancela a anterior, que ficaria desatualizada.
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  testar-e-montar:
+    name: Testar e montar o site
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    defaults:
+      run:
+        working-directory: frontend-react
     steps:
-      - name: Checkout
+      - name: Baixar o código
         uses: actions/checkout@v4
 
       - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: frontend-react/package-lock.json
 
-      - name: Instalar Dependências e Compilar
-        run: |
-          cd frontend-react
-          npm ci
-          npm run build
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Testes de unidade (pontuação, padrões, publicação)
+        run: npm run test:unidade
+
+      - name: Montar o site
+        run: npm run build
+
+      - name: Instalar o navegador dos testes
+        run: npx playwright install --with-deps chromium
+
+      - name: Testes de navegação (home, ranking, mentorias)
+        run: npm run test:navegacao
 
       - name: Configurar Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload do Artefato
+      # O mesmo dist/ que passou nos testes é o que vai para o ar.
+      - name: Guardar o site montado
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./frontend-react/dist
 
+  colocar-no-ar:
+    name: Colocar no ar
+    needs: testar-e-montar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy para GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

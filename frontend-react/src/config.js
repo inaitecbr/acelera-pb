@@ -2,7 +2,7 @@
 //
 // O admin não tem servidor: ao clicar em "Publicar", ele grava os arquivos de dados
 // direto no repositório do GitHub, e o deploy automático (GitHub Actions → GitHub Pages)
-// coloca o site no ar em 1–2 minutos.
+// testa e coloca o site no ar em uns 3 minutos (veja .github/workflows/deploy.yml).
 //
 // Se o repositório mudar de lugar, troque `repo` aqui (ou digite na tela de login do admin).
 export const GITHUB = {

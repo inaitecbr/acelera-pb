@@ -7,7 +7,10 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "npm run test:unidade && npm run build && npm run test:navegacao",
+    "test:unidade": "vitest run",
+    "test:navegacao": "playwright test"
   },
   "dependencies": {
     "lucide-react": "^1.94.0",
@@ -16,7 +19,9 @@
     "react-easy-crop": "^6.0.2"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@vitejs/plugin-react": "^4.3.1",
-    "vite": "^5.4.8"
+    "vite": "^5.4.8",
+    "vitest": "3.2.7"
   }
 }

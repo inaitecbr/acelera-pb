@@ -1,0 +1,76 @@
+{
+  "_leiaMe": "Dados FICTÍCIOS, usados só pelos testes automáticos. Não são publicados e não aparecem no site. Os dados reais ficam em src/data/.",
+  "edicao": {
+    "programa": "Programa de Teste",
+    "edicao": 1,
+    "ano": 2030,
+    "status": "em_andamento",
+    "demoDay": "",
+    "cronograma": [
+      { "titulo": "Etapa de teste 1", "sub": "", "data": "", "status": "concluido" },
+      { "titulo": "Etapa de teste 2", "sub": "", "data": "", "status": "andamento" },
+      { "titulo": "Etapa de teste 3", "sub": "", "data": "", "status": "pendente" }
+    ]
+  },
+  "site": {},
+  "startups": [
+    {
+      "id": "teste-a",
+      "name": "Startup Teste A",
+      "area": "Área de teste",
+      "stage": 2,
+      "valores": { "aula": 8, "mentoria": 4, "falta": 1, "canvas": true, "mvp": true },
+      "ajuste": 0
+    },
+    {
+      "id": "teste-b",
+      "name": "Startup Teste B",
+      "area": "Área de teste",
+      "stage": 1,
+      "valores": { "aula": 5, "canvas": true },
+      "ajuste": 10
+    },
+    {
+      "id": "teste-c",
+      "name": "Startup Teste C com um nome bem comprido para testar o layout",
+      "area": "Área de teste",
+      "stage": 3,
+      "valores": { "aula": 2, "falta": 3 },
+      "ajuste": -5
+    }
+  ],
+  "mentores": [
+    {
+      "id": "mentor-teste-1",
+      "programa": "acelera",
+      "nome": "Mentora Teste",
+      "especialidade": "Especialidade de teste",
+      "bio": "Biografia fictícia usada só nos testes.",
+      "calendarUrl": "https://example.com/agenda",
+      "status": "aberta",
+      "photoUrl": ""
+    },
+    {
+      "id": "mentor-teste-2",
+      "programa": "acelera",
+      "nome": "Mentor Teste Sem Agenda",
+      "especialidade": "Outra especialidade",
+      "bio": "",
+      "calendarUrl": "",
+      "status": "fechada",
+      "photoUrl": ""
+    }
+  ],
+  "workshops": [
+    {
+      "id": "ws-teste-1",
+      "num": 1,
+      "data": "2030-03-10",
+      "tema": "Workshop de teste",
+      "nomeMentor": "Palestrante Teste",
+      "roleMentor": "Cargo fictício",
+      "bioMentor": "",
+      "photoUrl": ""
+    }
+  ]
+}

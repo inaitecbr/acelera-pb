@@ -39,4 +39,6 @@ export default defineConfig({
   // (usuario.github.io/repositorio/) ou em qualquer outro host estático.
   base: './',
   server: { port: 5173 },
+  // Testes de unidade (Vitest). Os de navegação (Playwright) ficam em tests/navegacao/ e têm config própria.
+  test: { include: ['tests/unidade/**/*.test.js'] },
 })

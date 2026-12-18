@@ -106,7 +106,7 @@ O build passa (`npm run build`, sem erros nem avisos).
 - **136 de 354 classes CSS (38 %) não são usadas por nenhum componente.** Exemplos: `expmap-*`, `gate-*`, `hrow`, `hpts-remocao`, `pod-*`, `lv-card`, `areas-grid`, `footer-partners`, `back-to-top`, `nav-cta`. São restos de telas que não existem mais.
 - Seletores duplicados entre `acelera-nav.css` e `liquid-glass.css` (`.pill-card`, `.crono-h-track`…): o resultado depende da ordem de importação.
 - `src/pages/RankingPage.jsx:9`: `const loading = false` fixo, com ramos de "carregando" que nunca executam.
-- Raiz do repositório (fora do Git): `package.json` aponta para `github.com/guiBettoni/acelera-pedra-branca`; `tests/example.spec.js` e `playwright.config.js` são o exemplo padrão do Playwright (testam o site do Playwright, não este); `backup-supabase/` guarda dados da versão antiga. Nada disso está no repositório, mas qualquer `git add .` levaria tudo junto.
+- Raiz do repositório (fora do Git): `package.json` apontava para outro repositório, de uma conta pessoal; `tests/example.spec.js` e `playwright.config.js` eram o exemplo padrão do Playwright (testavam o site do Playwright, não este); `backup-supabase/` guarda dados da versão antiga. Nada disso estava no repositório, mas qualquer `git add .` levaria tudo junto. **Resolvido:** os arquivos de exemplo foram apagados; `backup-supabase/` fica a cargo da equipe.
 
 ---
 

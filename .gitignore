@@ -16,3 +16,7 @@ npm-debug.log*
 Thumbs.db
 .vscode/
 .claude/
+
+# Resultados dos testes de navegação (Playwright)
+test-results/
+playwright-report/

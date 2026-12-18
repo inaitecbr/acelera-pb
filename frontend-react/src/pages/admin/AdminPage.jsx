@@ -277,7 +277,7 @@ function Painel({ cfg, showToast, sair }) {
   async function onPublicar() {
     if (!cfg) { showToast('Entre com um token do GitHub para publicar.'); return }
     if (linksRuins.length) { showToast('Corrija os links indicados no aviso antes de publicar.'); return }
-    if (!(await confirmar({ titulo: 'Publicar as alterações no site?', mensagem: 'O site atualiza sozinho em 1–2 minutos.', botao: 'Publicar' }))) return
+    if (!(await confirmar({ titulo: 'Publicar as alterações no site?', mensagem: 'O GitHub testa e monta o site antes de colocar no ar: leva uns 3 minutos.', botao: 'Publicar' }))) return
     setPublicando(true)
     setPublicacao(null)
     // "Pontuação atualizada em": só muda quando algo que mexe nos pontos mudou (ações, pesos, startups,
@@ -348,12 +348,12 @@ function Painel({ cfg, showToast, sair }) {
       {/* Depois de publicar: o GitHub Actions monta o site. O link mostra o andamento (bolinha amarela = montando, verde = no ar). */}
       {publicacao && !alterado && (
         <div className="fc adm-publicado" role="status">
-          <p><b>Publicado.</b> O site atualiza sozinho em 1–2 minutos.{' '}
+          <p><b>Publicado.</b> O GitHub testa e monta o site antes de colocar no ar: leva uns 3 minutos (às vezes até 5).{' '}
             <a href={`https://github.com/${cfg.repo}/actions`} target="_blank" rel="noopener noreferrer">
               Acompanhar o deploy no GitHub <Icone nome="link-externo" />
             </a>
           </p>
-          <p className="adm-dica">Na página que abre, a primeira linha é esta publicação: amarelo é “montando o site”, verde é “no ar”, vermelho é erro.</p>
+          <p className="adm-dica">Na página que abre, a primeira linha é esta publicação: amarelo é “testando e montando o site”, verde é “no ar”. Vermelho quer dizer que um teste encontrou um problema: o site continua na versão anterior e os dados ficam guardados (veja “Deu problema” no MANUAL-ADMIN).</p>
           <button type="button" className="adm-fechar" onClick={() => setPublicacao(null)} aria-label="Fechar aviso"><Icone nome="fechar" /></button>
         </div>
       )}
