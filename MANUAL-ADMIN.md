@@ -17,6 +17,7 @@ Não é preciso saber programar.
 7. [Backup: baixar e restaurar](#7-backup-baixar-e-restaurar)
 8. [Começar uma nova edição do programa (checklist)](#8-começar-uma-nova-edição-do-programa-checklist)
 9. [Deu problema: sintomas comuns e o que fazer](#9-deu-problema-sintomas-comuns-e-o-que-fazer)
+10. [Acesso ao GitHub (para quem coordena a equipe)](#10-acesso-ao-github-para-quem-coordena-a-equipe)
 
 ---
 
@@ -40,8 +41,16 @@ Não é preciso saber programar.
 Para publicar, o painel precisa de uma autorização sua no GitHub. Essa autorização é um **token**: um código
 comprido, como uma senha, que você cria no GitHub e cola no painel.
 
+**O token é pessoal.** Cada pessoa da equipe cria o seu, com a própria conta do GitHub. Não existe um token "da equipe",
+e ninguém deve usar o token de outra pessoa. Isso tem duas vantagens:
+
+- o histórico do GitHub mostra **quem publicou cada alteração**;
+- quando alguém sai da equipe e é removido da organização `inaitecbr`, **o token dessa pessoa deixa de conseguir
+  publicar na mesma hora**, e os tokens dos outros continuam funcionando normalmente. Não é preciso trocar nada no painel.
+
 **Antes de começar:** você precisa de uma conta no GitHub e de permissão para editar o repositório
-`inaitecbr/acelera-pb`. Quem administra a organização `inaitecbr` no GitHub dá essa permissão.
+`inaitecbr/acelera-pb`. Quem administra a organização `inaitecbr` no GitHub dá essa permissão
+(veja a seção [10](#10-acesso-ao-github-para-quem-coordena-a-equipe)).
 
 ### Passo a passo
 
@@ -71,7 +80,8 @@ comprido, como uma senha, que você cria no GitHub e cola no painel.
 ### Cuidados com o token
 
 - O token fica salvo **só no navegador** em que você entrou. Em outro computador, é preciso entrar de novo.
-- **Não envie o token por e-mail ou mensagem** e não cole em outros sites. Quem tem o token consegue alterar o site.
+- **Não envie o token por e-mail ou mensagem**, não empreste para colegas e não cole em outros sites. Quem tem o token
+  consegue alterar o site em seu nome. Se uma colega precisa publicar, ela cria o próprio token.
 - Em computador compartilhado, clique em **Sair** ao terminar.
 - Se achar que o token vazou, apague-o no GitHub (mesma página do passo 1, lista **Fine-grained tokens** → o token →
   **Delete**) e crie outro.
@@ -298,12 +308,32 @@ apagado. Normalmente o GitHub também manda um e-mail para quem publicou avisand
 
 Por isso, o painel vai dizer "Tudo publicado" (os dados estão no GitHub), mas o site ainda mostra a versão antiga.
 
-O que fazer:
-1. Clique na linha vermelha e depois em **Testar e montar o site**. A etapa com ✗ mostra o que falhou:
-   - **"Instalar dependências"** ou **"Instalar o navegador dos testes"**: costuma ser instabilidade do próprio GitHub.
-     Clique em **Re-run jobs** (canto superior direito) → **Re-run failed jobs**. Se ficar verde, resolvido.
+**Antes de tudo:** se na lista do Actions já existe uma linha **✓ verde mais acima** (uma publicação feita depois da
+vermelha), não precisa fazer nada. Cada publicação leva **tudo** o que já foi gravado, então a verde já colocou as suas
+alterações no ar.
+
+**Primeira tentativa: rodar de novo (Re-run).** Às vezes o teste falha por instabilidade do próprio GitHub (internet
+lenta, serviço fora do ar por alguns minutos), sem nenhum problema no site. Rodar de novo resolve a maioria desses casos.
+Você precisa estar com a sua conta do GitHub aberta no navegador.
+
+1. Abra https://github.com/inaitecbr/acelera-pb/actions (ou o link **Acompanhar o deploy no GitHub** do painel).
+2. Clique no **título da linha vermelha** (por exemplo, "Atualização pelo painel admin"). Abre a página dessa publicação.
+3. No canto superior direito, clique no botão **Re-run jobs**.
+4. No menu que abre, escolha **Re-run failed jobs** (rodar de novo só o que falhou).
+5. Na janela de confirmação, clique em **Re-run jobs**.
+6. A bolinha volta a ficar amarela. Espere uns 3 minutos e recarregue a página:
+   - **✓ verde:** resolvido. Era só instabilidade. Confira o site (seção [5](#5-publicar-e-conferir-se-entrou-no-ar)).
+   - **✗ vermelho de novo:** aí há um problema de verdade. Siga os passos abaixo.
+
+Se o botão **Re-run jobs** não aparecer, você não está com a conta do GitHub aberta, ou a sua conta não tem permissão de
+edição no repositório (veja a seção [10](#10-acesso-ao-github-para-quem-coordena-a-equipe)).
+
+**Se falhou de novo:**
+1. Na página da publicação, clique em **Testar e montar o site** (à esquerda). A etapa com ✗ mostra o que falhou:
    - **"Testes de navegação"**: uma página do site ficou em branco ou deu erro com os dados publicados.
      A mensagem diz qual página (home, ranking ou mentorias). Continue no passo 2.
+   - **"Instalar dependências"** ou **"Instalar o navegador dos testes"**: o GitHub continua instável. Espere uma hora,
+     confira https://www.githubstatus.com e tente o Re-run de novo.
    - **"Testes de unidade"** ou **"Montar o site"**: em geral é algo no código, não no conteúdo. Chame um desenvolvedor.
 2. No painel, clique em **Pré-visualizar** e abra a página indicada. Se aparecer **"Esta parte do site não carregou"**,
    desfaça a última alteração que você fez naquela parte e publique de novo.
@@ -333,3 +363,40 @@ publicadas, então só use se não houver mais nada que você queira manter.
 
 **Publiquei algo errado.**
 Corrija no painel e publique de novo. Se foi uma mudança grande, restaure o backup anterior e publique.
+
+---
+
+## 10. Acesso ao GitHub (para quem coordena a equipe)
+
+O site, o histórico de todas as publicações e a hospedagem ficam na organização **inaitecbr** do GitHub. Quem tem o papel
+de **Owner** (dono) da organização é quem consegue dar e tirar acesso das pessoas, aprovar tokens e mudar as configurações.
+
+### A organização precisa de pelo menos dois owners do INAITEC
+
+Se só uma pessoa for owner e ela sair do INAITEC, perder o acesso à conta (por exemplo, trocar de celular e perder a
+verificação em duas etapas) ou simplesmente não estiver disponível, **ninguém mais consegue administrar o site**: não
+dá para incluir uma pessoa nova na equipe, aprovar um token nem recuperar o acesso. Recuperar uma organização sem
+owner depende do suporte do GitHub e pode levar muito tempo.
+
+Por isso:
+
+- mantenha **pelo menos duas pessoas do INAITEC** como owners, de preferência de áreas diferentes;
+- use contas ligadas a pessoas do INAITEC (e não a fornecedores ou prestadores de serviço);
+- peça que os owners ativem a **verificação em duas etapas** (2FA) e guardem os códigos de recuperação.
+
+### Onde conferir
+
+1. Abra https://github.com/orgs/inaitecbr/people (é preciso estar com uma conta da organização aberta).
+2. Use o filtro **Role** e escolha **Owner**. A lista mostra quem são os owners.
+3. Para tornar alguém owner: na mesma lista (sem filtro), clique nos **três pontinhos** ao lado da pessoa →
+   **Change role** → **Owner**. Só um owner consegue fazer isso.
+
+Confira essa lista **pelo menos uma vez por semestre** e sempre que alguém entrar ou sair da equipe.
+
+### Quando alguém entra ou sai da equipe
+
+- **Entrou:** um owner convida a pessoa para a organização (**People → Invite member**) e dá a ela permissão de edição
+  no repositório `acelera-pb` (no repositório: **Settings → Collaborators and teams**). Depois, a pessoa cria o próprio
+  token (seção [2](#2-primeiro-acesso-criar-o-token-do-github)).
+- **Saiu:** um owner remove a pessoa da organização (**People** → três pontinhos ao lado dela → **Remove from organization**).
+  O token dela deixa de conseguir publicar na mesma hora. Se ela era owner, confira se continuam existindo pelo menos dois.

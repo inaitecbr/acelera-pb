@@ -150,6 +150,8 @@ Configuração (uma vez): **Settings → Pages → Source: GitHub Actions**.
 ## Contas e acesso
 
 - Tudo fica na organização **`inaitecbr`** do GitHub: código, dados, histórico e hospedagem.
+- A organização deve ter **pelo menos dois owners do INAITEC** (ver a seção 10 do [manual](MANUAL-ADMIN.md)).
+- Tokens são pessoais: quem é removido da organização deixa de conseguir publicar, sem afetar os outros.
 - **Quem pode publicar:** quem tem acesso de escrita ao repositório, usando o próprio token.
   Dar ou tirar acesso: **Settings → Collaborators** (ou os times da organização).
 - Se o repositório mudar de nome ou dono, ajuste `repo` em [`frontend-react/src/config.js`](frontend-react/src/config.js)
